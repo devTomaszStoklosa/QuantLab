@@ -14,10 +14,10 @@ dependencies = [
     "pandas>=3.0.6",
     "pyarrow>=26.0.0",
     "pydantic>=2.14.1",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.4",
     "requests>=2.34.2",
     "statsmodels>=0.15.0",
-    "typer>=0.27.3",
+    "typer>=0.29.2",
 ]
 
 [project.scripts]
@@ -29,8 +29,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1",
-    "ruff>=0.17.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.ruff]
