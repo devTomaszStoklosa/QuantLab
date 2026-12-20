@@ -22,7 +22,8 @@ def _hypothesis(name: str, **changes) -> HypothesisState:
         "universe_committed": True,
         "load_error": None,
         "trials": _CRYPTO,
-        "stored": StoredRun(schema_version=SCHEMA_VERSION, trials=_CRYPTO),
+        "universe_hash": "current",
+        "stored": StoredRun(schema_version=SCHEMA_VERSION, trials=_CRYPTO, universe_hash="current"),
         "record_path": f"config/holdout/{name}.opened.json",
         "record": False,
         "record_committed": False,
@@ -200,3 +201,9 @@ def test_the_research_log_is_read_by_its_entry_headings(tmp_path: Path) -> None:
 
     assert set(log_entries(log)) == {"momentum_v1", "pairs_v1"}
     assert set(log_entries(tmp_path / "missing.md")) == set()
+
+
+def test_universe_change_does_not_reopen_an_existing_holdout() -> None:
+    steps, _ = _plan(_hypothesis("mom_v1", universe_hash="changed", record=True))
+    assert steps["train:mom_v1"].state == "pending"
+    assert steps["holdout:mom_v1"].state == "done"

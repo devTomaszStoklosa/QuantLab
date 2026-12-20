@@ -1276,6 +1276,7 @@ def run(
     stored = write_run(
         _RESULTS_DIR,
         RunEvidence(
+            universe_hash=universe.fingerprint(),
             sheet=sheet,
             cost_sensitivity=sensitivity,
             trades=trades,
