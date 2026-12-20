@@ -98,3 +98,7 @@ Jeden wiersz. Główne grupy kolumn:
 2. Zaktualizuj odczyt w `presentation/QuantLab.Api/Store/` i testy kontraktu.
 3. Zregeneruj fixtures: `QUANTLAB_UPDATE_FIXTURES=1 uv run pytest tests/test_results_fixture.py` (test jest czerwony, dopóki plik nie jest aktualny).
 4. Zaktualizuj ten dokument.
+
+## Diagnostyka emitentów (q16)
+
+W istniejącej tabeli `diagnostics` tytuł `Ticker audit: verified` grupuje liczniki checked, same_issuer, rename, missing, excluded i conflict. `Ticker audit: N/A` oznacza rynek poza zakresem. Brak obu tytułów w zapisanym przebiegu oznacza unknown. Schemat v3 zachowuje dotychczasowe kolumny i typy. Dane recenzenta oraz materiał źródłowy pozostają poza tabelą.

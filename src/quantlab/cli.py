@@ -96,6 +96,11 @@ from quantlab.reporting.tear_sheet import Contrast, TearSheet, render_html
 from quantlab.research.definition import StudyParameters, TrainingDiagnostic
 from quantlab.research.hypothesis import concluded_status
 from quantlab.research.plan import Step, build_plan, read_state
+from quantlab.research.ticker_review import (
+    Review,
+    validate_review,
+    write_review,
+)
 from quantlab.research.trials import (
     Trial,
     TrialRegistryError,
@@ -128,6 +133,14 @@ from quantlab.validation.random_portfolio import RandomPortfolioValidator
 from quantlab.validation.walk_forward import WalkForwardValidator
 
 app = typer.Typer()
+
+
+def _require_review(config: HoldoutConfig, universe: Universe) -> Review | None:
+    review, problem = validate_review(_RESULTS_DIR, config, universe)
+    if problem:
+        typer.echo(f"Error: {problem}", err=True)
+        raise typer.Exit(1)
+    return review
 
 
 def entry() -> None:
@@ -826,6 +839,9 @@ def run(
     git_sha = _current_git_sha()
     parameters = config.parameters
     universe = _universe(parameters.universe)
+    review = _require_review(config, universe)
+    if contrast_definition is not None:
+        _require_review(contrast_definition, _universe(contrast_definition.parameters.universe))
     provider = _provider(universe)
     periods_per_year = universe.periods_per_year
     market_proxy = universe.market_proxy
@@ -1008,6 +1024,18 @@ def run(
 
     diagnostics = [
         TrainingDiagnostic(title=DATA_QUALITY_TITLE, values=quality.summary()),
+        TrainingDiagnostic(title="Ticker audit: N/A", values={"checked": 0})
+        if review is None
+        else TrainingDiagnostic(
+            title="Ticker audit: verified",
+            values={
+                "checked": len(review.findings),
+                **{
+                    decision: sum(row.decision == decision for row in review.findings.values())
+                    for decision in ("same_issuer", "rename", "missing", "excluded", "conflict")
+                },
+            },
+        ),
         *parameters.training_diagnostics(bars, config.training_start, config.training_end),
     ]
     for diagnostic in diagnostics:
@@ -1474,9 +1502,11 @@ def open_holdout(hypothesis: Annotated[str, _HYPOTHESIS_ARGUMENT] = _DEFAULT_HYP
         )
     else:
         frozen = _load_definition(hypothesis)
+        universe = _universe(frozen.config.parameters.universe)
+        _require_review(frozen.config, universe)
         try:
             record = open_frozen_holdout(
-                provider=_provider(_universe(frozen.config.parameters.universe)),
+                provider=_provider(universe),
                 frozen=frozen,
                 record_path=record_path,
                 n_permutations=_PERMUTATIONS,
@@ -1662,7 +1692,7 @@ def audit_tickers(
     except DataSourceUnavailableError as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
-    prices = _source(universe)  # all of it: an audit also re-checks what is excluded
+    read_prices = getattr(listings, "cached_bars", None)
     corrections = (_UNIVERSES_DIR / "sp500-renames.yaml").read_text(encoding="utf-8")
     history = sp500.fetch_revision(sp500.CHANGES_PAGE, sp500.PINNED_AS_OF)
     changes, _ = sp500.parse_changes(history.html)
@@ -1676,7 +1706,11 @@ def audit_tickers(
         training = member_spans(universe, instrument.id, config.training_start, config.training_end)
         listing = listings.listing(instrument)
         # The prices the training run read, from the cache; none of the holdout's.
-        bars = prices.fetch(instrument, fetch_start, config.training_end) if training else []
+        bars = (
+            read_prices(instrument, fetch_start, config.training_end)
+            if training and read_prices
+            else []
+        )
         median_close, median_dollar_volume = member_medians(bars, training)
         audits.append(
             TickerAudit(
@@ -1698,6 +1732,8 @@ def audit_tickers(
         writer = csv.writer(file)
         writer.writerow(_AUDIT_COLUMNS)
         writer.writerows(_audit_row(audit) for audit in audits)
+    path = write_review(_RESULTS_DIR, config, universe, audits)
+    typer.echo(f"Review decisions in {path} and fill author, reviewed_on (YYYY-MM-DD), rationale.")
     flagged = [audit for audit in audits if audit.flags]
     typer.echo(
         f"Ticker audit of {hypothesis} ({universe.name} members {start} .. {end}): "
@@ -1750,6 +1786,7 @@ def check_data(hypothesis: Annotated[str, _HYPOTHESIS_ARGUMENT] = _DEFAULT_HYPOT
     config = _load_definition(hypothesis).config
     parameters = config.parameters
     universe = _universe(parameters.universe)
+    _require_review(config, universe)
     provider = _provider(universe)
     bars = _fetch_bars(provider, universe, parameters, config.training_start, config.training_end)
     report = _quality(universe, bars)
