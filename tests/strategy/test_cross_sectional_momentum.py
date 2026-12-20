@@ -77,7 +77,7 @@ def test_momentum_is_twelve_one_from_month_ends_before_the_holding_month() -> No
 def test_nothing_after_the_end_of_the_previous_month_is_used() -> None:
     closes = {(2022, m): 100.0 + m for m in range(1, 13)} | {(2023, 1): 150.0, (2023, 2): 160.0}
     bars = _month_ends("a", closes)
-    later = bars + [_bar("a", date(2023, 3, 1), 1.0), _bar("a", date(2023, 3, 20), 999.0)]
+    later = [*bars, _bar("a", date(2023, 3, 1), 1.0), _bar("a", date(2023, 3, 20), 999.0)]
 
     assert _strategy().momentum(later, 2023, 3) == _strategy().momentum(bars, 2023, 3)
 

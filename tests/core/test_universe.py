@@ -96,7 +96,7 @@ def test_members_follow_their_periods_with_inclusive_ends() -> None:
 
 
 def test_every_instrument_of_a_point_in_time_universe_needs_a_membership() -> None:
-    with pytest.raises(ValidationError, match="without a membership.*'bbb'"):
+    with pytest.raises(ValidationError, match=r"without a membership.*'bbb'"):
         Universe(
             name="pit",
             asof_date=date(2026, 9, 24),
@@ -108,7 +108,7 @@ def test_every_instrument_of_a_point_in_time_universe_needs_a_membership() -> No
 
 
 def test_memberships_of_unknown_instruments_are_rejected() -> None:
-    with pytest.raises(ValidationError, match="not in universe.*'zzz'"):
+    with pytest.raises(ValidationError, match=r"not in universe.*'zzz'"):
         Universe(
             name="pit",
             asof_date=date(2026, 9, 24),

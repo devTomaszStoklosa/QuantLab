@@ -128,7 +128,7 @@ def test_a_committed_definition_that_does_not_parse_is_an_error(tmp_path) -> Non
     repo.write("broken_v1.yaml", "hypothesis: broken_v1\n")
     repo.commit("broken")
 
-    with pytest.raises(TrialRegistryError, match="broken_v1.yaml"):
+    with pytest.raises(TrialRegistryError, match=r"broken_v1\.yaml"):
         registered_trials(repo.definitions)
 
 

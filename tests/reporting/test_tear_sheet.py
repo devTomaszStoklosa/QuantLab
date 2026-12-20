@@ -171,7 +171,7 @@ def test_drawdown_chart_plots_the_drawdown_series() -> None:
 
     # SVG y grows downward: the deepest drawdown is the lowest point on screen.
     assert points[drawdowns.index(min(drawdowns))][1] == max(y for _, y in points)
-    assert all(y == points[0][1] for (_, y), dd in zip(points, drawdowns) if dd == 0.0)
+    assert all(y == points[0][1] for (_, y), dd in zip(points, drawdowns, strict=True) if dd == 0.0)
 
 
 def test_axis_labels_are_distinct() -> None:

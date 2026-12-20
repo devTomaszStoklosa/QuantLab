@@ -1,8 +1,7 @@
-import os
 import sys
 from pathlib import Path
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project", "components")
+ROOT = Path(__file__).resolve().parent.parent / "project" / "components"
 
 TPL = """<!-- @dsCard group="{group}" height={height}{extra} -->
 <!doctype html>
@@ -599,12 +598,12 @@ add(
 )
 
 for name, c in P.items():
-    d = os.path.join(ROOT, name)
-    os.makedirs(d, exist_ok=True)
+    d = ROOT / name
+    d.mkdir(parents=True, exist_ok=True)
     body = c["body"]
     if "</script" in body.lower() or "<!--" in body:
         sys.exit("bad body " + name)
-    Path(d, "preview.html").write_text(
+    (d / "preview.html").write_text(
         TPL.format(
             group=c["group"],
             height=c["height"],

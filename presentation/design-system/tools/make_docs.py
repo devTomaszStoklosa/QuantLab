@@ -1,7 +1,6 @@
-import os
 from pathlib import Path
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "project", "components")
+ROOT = Path(__file__).resolve().parent.parent / "project" / "components"
 D = {
     "Logo": """The QuantForge mark and wordmark: an ink square holding an equity line that stops at a dashed seal, with the forge spark beyond it.
 
@@ -131,9 +130,9 @@ D = {
 - Nav keys: `registry`, `runs`, `validation`, `log`, `data`, `signals`, `costs` and `reports`.""",
 }
 for k, v in D.items():
-    d = os.path.join(ROOT, k)
-    os.makedirs(d, exist_ok=True)
-    Path(d, "README.md").write_text("# " + k + "\n\n" + v + "\n")
+    d = ROOT / k
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "README.md").write_text("# " + k + "\n\n" + v + "\n")
 
 SCREENS = {
     "RegistryScreen": "The home screen: every registered hypothesis, its pipeline position, verdict and holdout state. Confirmed, rejected and inconclusive results are counted with equal weight.",

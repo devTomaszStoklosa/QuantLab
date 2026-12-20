@@ -422,7 +422,7 @@ def cr(a, b):
 
 
 val = {}
-for n, l, d, u in C:
+for n, l, d, _u in C:
     val[n] = {"light": l, "dark": d if d else l}
 
 
