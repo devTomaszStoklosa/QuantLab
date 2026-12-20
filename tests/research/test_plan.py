@@ -200,3 +200,42 @@ def test_the_research_log_is_read_by_its_entry_headings(tmp_path: Path) -> None:
 
     assert set(log_entries(log)) == {"momentum_v1", "pairs_v1"}
     assert set(log_entries(tmp_path / "missing.md")) == set()
+
+
+def test_overview_counts_hypotheses_once_across_blockers():
+    from quantlab.reporting.overview import overview_rows, summaries
+    from quantlab.reporting.results_store import RegistryRow
+
+    hypotheses = [
+        _hypothesis("new", stored=None),
+        _hypothesis("audit", load_error="review", audit_error="review"),
+        _hypothesis("draft", record=True, record_committed=True),
+        _hypothesis("closed", record=True, record_committed=True),
+    ]
+    state = RepositoryState(
+        hypotheses,
+        {
+            h.hypothesis: Documentation(
+                1, None if h.hypothesis == "closed" else "missing conclusion"
+            )
+            for h in hypotheses
+        },
+        False,
+    )
+    rows = [
+        RegistryRow.model_construct(
+            hypothesis=h.hypothesis, universe=h.universe, strategy="momentum", status="testing"
+        )
+        for h in hypotheses
+    ]
+    items = overview_rows(rows, state)
+    assert [item["stage"] for item in items] == ["train", "train", "log", "closed"]
+    assert [item["actions"][0]["code"] for item in items[:-1]] == [
+        "missing_training",
+        "audit_required",
+        "missing_conclusion",
+    ]
+    assert len(items[1]["actions"]) > 1
+    assert summaries(items)[0]["total"] == 4
+    assert summaries(items)[0]["blocked"] == 2
+    assert items[-1]["actions"] == []

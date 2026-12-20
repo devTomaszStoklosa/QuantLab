@@ -309,6 +309,7 @@ async function get<T>(path: string): Promise<T> {
 const hypothesisPath = (id: string) => `/api/hypotheses/${encodeURIComponent(id)}`;
 
 export const api = {
+  overview: () => get<Overview>('/api/overview'),
   health: () => get<StoreHealth>('/api/health'),
   hypotheses: () => get<HypothesisSummary[]>('/api/hypotheses'),
   hypothesis: (id: string) => get<HypothesisDetail>(hypothesisPath(id)),
@@ -324,3 +325,32 @@ export const api = {
     return get<TradePage>(`${hypothesisPath(id)}/trades${search ? `?${search}` : ''}`);
   },
 };
+
+export interface OverviewItem {
+  id: string;
+  market: string;
+  strategy: string;
+  stage: string;
+  verdict: Status;
+  data: string;
+  actions: { code: string; title: string; reason: string | null; state: 'pending' | 'blocked' }[];
+}
+
+export interface Summary {
+  market: string;
+  strategy: string;
+  total: number;
+  blocked: number;
+  stage: Record<string, number>;
+  verdict: Record<string, number>;
+  data: Record<string, number>;
+}
+
+interface Overview {
+  summaries: Summary[];
+  generatedAt?: string;
+  source?: string;
+  synthetic?: boolean;
+  dataVersion?: string;
+  items: OverviewItem[];
+}

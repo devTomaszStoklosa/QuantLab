@@ -8,6 +8,7 @@ Kod zapisu: [`src/quantlab/reporting/results_store.py`](../src/quantlab/reportin
 
 ```
 results/                          # gitignored: trade ledger zawiera ceny (ADR-0010)
+  overview.json                   # migawka planu v1, po quantlab registry
 ├── hypotheses.parquet            # rejestr: jeden wiersz na zacommitowaną definicję
 └── <hipoteza>/                   # ostatni przebieg treningowy hipotezy
     ├── run.parquet               # jeden wiersz: parametry przebiegu i wszystkie bramki
@@ -102,3 +103,12 @@ Jeden wiersz. Główne grupy kolumn:
 ## Diagnostyka emitentów (q16)
 
 W istniejącej tabeli `diagnostics` tytuł `Ticker audit: verified` grupuje liczniki checked, same_issuer, rename, missing, excluded i conflict. `Ticker audit: N/A` oznacza rynek poza zakresem. Brak obu tytułów w zapisanym przebiegu oznacza unknown. Schemat v3 zachowuje dotychczasowe kolumny i typy. Dane recenzenta oraz materiał źródłowy pozostają poza tabelą.
+
+## Overview v1
+
+`uv run quantlab registry` publikuje `overview.json` z własnym `schemaVersion=1`. Schemat tabel Parquet pozostaje w wersji 3. Po zmianie przebiegów, audytu, definicji lub dziennika ponownie uruchom tę komendę. Migawka opisuje stan z chwili `generatedAt` (UTC). API wykrywa zmianę bajtów rejestru, a zmiany poza rejestrem stają się widoczne po odświeżeniu.
+
+- `registryHash` to SHA-256 pliku hypotheses.parquet. `dataVersion` identyfikuje całą migawkę wraz z datą. `source` i `synthetic` opisują źródła przebiegów.
+- `items` zawiera ID, rynek (uniwersum), strategię, etap, status rejestru jako werdykt, stan danych i działania z kodem, stanem, tytułem, krokiem i uzasadnieniem.
+- `summaries` zawiera liczniki dla wyborów rynku i strategii. Pusty ciąg obejmuje wszystkie wartości danego filtra. Brak pary oznacza brak dopasowań.
+- `GET /api/overview` zwraca 200 z migawką lub pustymi listami przy braku rejestru lub hipotez. Dla niepustego rejestru brak migawki daje 404, niezgodny odcisk 409, a nieobsługiwany schemat lub uszkodzony JSON 503.

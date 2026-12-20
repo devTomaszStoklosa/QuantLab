@@ -34,3 +34,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.ql-filters, .ql-filters label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.ql-filters select {
+  font: inherit;
+  color: inherit;
+  background: inherit;
+  padding: 6px;
+  max-width: 100%;
+}
+.ql-action {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}

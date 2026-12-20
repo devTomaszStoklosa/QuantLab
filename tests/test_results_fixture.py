@@ -9,6 +9,7 @@ so it cannot pass for a research result. After changing what the store holds:
     QUANTLAB_UPDATE_FIXTURES=1 uv run pytest tests/test_results_fixture.py
 """
 
+import json
 import math
 import os
 import shutil
@@ -365,6 +366,20 @@ def test_the_committed_synthetic_store_is_what_the_pipeline_writes(tmp_path, mon
     if os.environ.get("QUANTLAB_UPDATE_FIXTURES"):
         shutil.rmtree(FIXTURE, ignore_errors=True)
         shutil.copytree(generated, FIXTURE)
+
+    # Parquet encodings vary by platform. Each snapshot must match its own registry.
+    def overview(store):
+        from hashlib import sha256
+
+        snapshot = json.loads((store / "overview.json").read_bytes())
+        assert (
+            snapshot.pop("registryHash")
+            == sha256((store / "hypotheses.parquet").read_bytes()).hexdigest()
+        )
+        assert snapshot.pop("dataVersion")
+        return snapshot
+
+    assert overview(FIXTURE) == overview(generated)
 
     assert _files(FIXTURE) == _files(generated), (
         "Synthetic store is stale; regenerate it (see this module's docstring)"

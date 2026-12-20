@@ -82,6 +82,7 @@ from quantlab.reporting.multiple_testing import (
     multiple_testing,
 )
 from quantlab.reporting.narrative import Narrator, TemplateNarrator, research_log_draft
+from quantlab.reporting.overview import write_overview
 from quantlab.reporting.results_store import (
     REGISTRY_FILE,
     NarrativeUnavailableError,
@@ -1763,6 +1764,7 @@ def registry_command() -> None:
     """
     try:
         rows = write_registry(_RESULTS_DIR, _HOLDOUT_DIR)
+        write_overview(_RESULTS_DIR, rows, _repository_state(), datetime.now(tz=UTC))
     except TrialRegistryError as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
@@ -1886,8 +1888,8 @@ def run_step(step: Step, executor: Callable[[list[str]], int]) -> int:
     return executor(step.command)
 
 
-def _plan() -> list[Step]:
-    state = read_state(
+def _repository_state():
+    return read_state(
         repository=Path.cwd(),
         definitions=_HOLDOUT_DIR,
         store=_RESULTS_DIR,
@@ -1895,7 +1897,10 @@ def _plan() -> list[Step]:
         research_log=_RESEARCH_LOG,
         dotnet=shutil.which("dotnet") is not None,
     )
-    return build_plan(state)
+
+
+def _plan() -> list[Step]:
+    return build_plan(_repository_state())
 
 
 def _shown(command: list[str] | None) -> str:

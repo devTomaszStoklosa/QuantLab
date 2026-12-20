@@ -13,6 +13,7 @@ public class UiFixtureTests
     private static readonly Dictionary<string, string> Captures = new()
     {
         ["registry.json"] = "/api/hypotheses",
+        ["overview.json"] = "/api/overview",
         ["demo_momentum.json"] = "/api/hypotheses/demo_momentum",
         ["demo_reversal.json"] = "/api/hypotheses/demo_reversal",
         ["demo_pairs.json"] = "/api/hypotheses/demo_pairs",
