@@ -475,9 +475,14 @@ def test_run_engine_comparison_runs_each_mode_on_one_fetch() -> None:
     ]
     assert comparison.parity_difference < 1e-12
     assert comparison.rows[0].limited_orders is None
-    assert comparison.rows[1].metrics.model_dump() == pytest.approx(
-        comparison.rows[0].metrics.model_dump(), rel=1e-9
-    )
+    actual_metrics = comparison.rows[1].metrics.model_dump()
+    expected_metrics = comparison.rows[0].metrics.model_dump()
+    assert actual_metrics.keys() == expected_metrics.keys()
+    for key, value in expected_metrics.items():
+        if isinstance(value, float):
+            assert actual_metrics[key] == pytest.approx(value, rel=1e-9)
+        else:
+            assert actual_metrics[key] == value
     # The test data trades 1 unit a day, so 100 000 of capital outgrows 2.5% of it at once.
     assert comparison.rows[4].limited_orders > 0
     assert comparison.capacity < 100_000.0

@@ -164,9 +164,14 @@ def test_equity_based_consumers_accept_an_event_driven_run() -> None:
         snapshot.ts: "low" if snapshot.ts.month < 7 else "high" for snapshot in vectorized.snapshots
     }
 
-    assert run_metrics(event_driven, 365).model_dump() == pytest.approx(
-        run_metrics(vectorized, 365).model_dump(), rel=1e-9
-    )
+    actual_metrics = run_metrics(event_driven, 365).model_dump()
+    expected_metrics = run_metrics(vectorized, 365).model_dump()
+    assert actual_metrics.keys() == expected_metrics.keys()
+    for key, value in expected_metrics.items():
+        if isinstance(value, float):
+            assert actual_metrics[key] == pytest.approx(value, rel=1e-9)
+        else:
+            assert actual_metrics[key] == value
     walk_forward = WalkForwardValidator(periods_per_year=365)
     assert walk_forward.validate(event_driven).passed == walk_forward.validate(vectorized).passed
     by_regime = regime_conditional_metrics(event_driven, labels, 365)
