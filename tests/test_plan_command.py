@@ -255,7 +255,7 @@ Obserwacje przed otwarciem.
 **Wniosek:** _po otwarciu holdoutu._
 """
     log = cli._RESEARCH_LOG
-    log.write_text(observations)
+    log.write_text(observations, encoding="utf-8")
     key = "log:mom_v1"
     assert _steps()[key].state == "blocked"
     record = {
@@ -290,10 +290,10 @@ Co dalej: Zakończyć badanie.
         (closure.replace("Zakończyć badanie.", "_do uzupełnienia_"), "Co dalej"),
         (closure + closure, "multiple"),
     ]:
-        log.write_text(observations + bad)
+        log.write_text(observations + bad, encoding="utf-8")
         step = _steps()[key]
         assert step.state == "pending" and reason in step.reason
-    log.write_text(observations + closure)
+    log.write_text(observations + closure, encoding="utf-8")
     done = _steps()[key]
     assert done.state == "done" and done.command is None
     assert _steps()[key] == done
