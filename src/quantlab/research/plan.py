@@ -9,7 +9,6 @@ committing, reviewing a built universe and writing the research log are manual
 steps: the researcher's, never the runner's.
 """
 
-import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,6 +19,7 @@ from pydantic import BaseModel
 
 from quantlab.core.universe import Universe
 from quantlab.reporting.results_store import RUN_FILE, SCHEMA_VERSION
+from quantlab.research.documentation import Documentation, closure_problem, log_entries
 from quantlab.research.trials import Trial, registered_trials, trials_on_same_data
 from quantlab.validation.holdout import HoldoutNotFrozenError, load_frozen_holdout
 
@@ -30,7 +30,6 @@ StepState = Literal["done", "pending", "blocked"]
 UNIVERSE_BUILDERS: dict[str, list[str]] = {"sp500": ["quantlab", "build-universe"]}
 # The data sources a pending run reads, checked before any of them (REQ-1010).
 SOURCE_CHECKS = ("binance", "tiingo")
-_LOG_ENTRY = re.compile(r"^## \d{4}-\d{2}-\d{2} — ([A-Za-z0-9_]+)")
 
 
 class Step(BaseModel):
@@ -48,6 +47,7 @@ class Step(BaseModel):
 class StoredRun:
     schema_version: int
     trials: list[str] | None  # None in a schema that did not store them
+    gate: str | None = None
 
 
 @dataclass(frozen=True)
@@ -71,7 +71,7 @@ class HypothesisState:
 @dataclass(frozen=True)
 class RepositoryState:
     hypotheses: list[HypothesisState]
-    logged: set[str]  # hypotheses with a research-log entry
+    documentation: dict[str, Documentation]
     dotnet: bool  # the .NET SDK is on the path
 
 
@@ -98,22 +98,16 @@ def _stored_run(store: Path, hypothesis: str) -> StoredRun | None:
     if not path.exists():
         return None
     columns = pq.read_schema(path).names
-    wanted = [name for name in ("schema_version", "trials") if name in columns]
+    wanted = [name for name in ("schema_version", "trials", "in_sample_passed") if name in columns]
     rows = pq.read_table(path, columns=wanted).to_pylist()
     if len(rows) != 1:
         return None
-    return StoredRun(schema_version=rows[0]["schema_version"], trials=rows[0].get("trials"))
-
-
-def logged_hypotheses(research_log: Path) -> set[str]:
-    """Hypotheses with an entry heading `## <date> — <hypothesis>...` (REQ-1007)."""
-    if not research_log.exists():
-        return set()
-    return {
-        match.group(1)
-        for line in research_log.read_text(encoding="utf-8").splitlines()
-        if (match := _LOG_ENTRY.match(line))
-    }
+    gate = None
+    if "in_sample_passed" in wanted:
+        gate = {True: "passed", False: "failed", None: "unknown"}[rows[0]["in_sample_passed"]]
+    return StoredRun(
+        gate=gate, schema_version=rows[0]["schema_version"], trials=rows[0].get("trials")
+    )
 
 
 def read_state(
@@ -134,7 +128,19 @@ def read_state(
         _hypothesis_state(repository, definitions, store, universes, trial, trials, records)
         for trial in current
     ]
-    return RepositoryState(hypotheses=states, logged=logged_hypotheses(research_log), dotnet=dotnet)
+    entries = log_entries(research_log)
+    documentation = {}
+    for h in states:
+        sections = entries.get(h.hypothesis, [])
+        problem = (
+            closure_problem(
+                h.hypothesis, sections, records[h.hypothesis], h.stored.gate if h.stored else None
+            )
+            if h.record
+            else f"waits for holdout:{h.hypothesis}"
+        )
+        documentation[h.hypothesis] = Documentation(len(sections), problem)
+    return RepositoryState(hypotheses=states, documentation=documentation, dotnet=dotnet)
 
 
 def _hypothesis_state(
@@ -360,20 +366,15 @@ def build_plan(state: RepositoryState) -> list[Step]:
                 command=["git", "add", h.record_path],
             )
         )
-        logged = h.hypothesis in state.logged
+        problem = state.documentation[h.hypothesis].problem
+        logged = h.record and problem is None
         logs.append(
             Step(
                 key=f"log:{h.hypothesis}",
                 title=f"Research-log entry for {h.hypothesis}",
                 kind="manual",
                 state="done" if logged else ("pending" if h.record else "blocked"),
-                reason=None
-                if logged
-                else (
-                    "docs/RESEARCH_LOG.md has no entry for it"
-                    if h.record
-                    else f"waits for holdout:{h.hypothesis}"
-                ),
+                reason=problem,
                 # A draft from the stored numbers to start from (q13, REQ-1340).
                 command=None
                 if logged or not h.record

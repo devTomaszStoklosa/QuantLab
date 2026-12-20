@@ -14,7 +14,7 @@ from quantlab.reporting.results_store import (
     RegistryRow,
     stored_facts,
 )
-from quantlab.research.plan import logged_hypotheses
+from quantlab.research.documentation import closure_problem, log_entries
 from quantlab.validation.holdout import HoldoutRecord
 
 _STORE = Path(__file__).parents[2] / "presentation" / "fixtures" / "results"
@@ -131,12 +131,15 @@ def test_the_text_describes_and_never_advises(hypothesis: str) -> None:
 
 
 def test_the_draft_has_the_log_s_heading_so_the_plan_sees_the_entry(tmp_path) -> None:
-    draft, _ = _text("demo_momentum")
+    draft, facts = _text("demo_momentum")
     log = tmp_path / "RESEARCH_LOG.md"
     log.write_text("# Dziennik\n\n" + draft, encoding="utf-8")
 
     assert draft.startswith("## 2026-09-27 — demo_momentum: time_series_momentum na mvp-crypto")
-    assert logged_hypotheses(log) == {"demo_momentum"}
+    entries = log_entries(log)["demo_momentum"]
+    record = tmp_path / "demo_momentum.opened.json"
+    record.write_text(facts.row.holdout.model_dump_json())
+    assert closure_problem("demo_momentum", entries, record, "failed") == "missing Uzasadnienie"
     for heading in ("Hipoteza", "Metodologia", "Wynik — okres treningowy", "Wynik — holdout"):
         assert f"**{heading}" in draft
     assert "| Metryka | zero-cost | naive-10bps | realistic-10bps-k0.05-vol30d |" in draft

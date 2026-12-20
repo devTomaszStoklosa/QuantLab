@@ -73,6 +73,18 @@ uv run quantlab narrate momentum_v1 --output draft.md
 
 Czyta repozytorium i magazyn wyników i wypisuje kroki w kolejności, każdy ze stanem (`done`, `pending`, `blocked` z powodem) i komendą. `--run` wykonuje sprawdzenia środowiska i kroki automatyczne, zatrzymuje się na pierwszym błędzie i nigdy nie otwiera holdoutu, nie commituje ani nie pisze w dzienniku.
 
+Krok `log:<id>` czeka na rekord otwarcia (`blocked`). Po otwarciu pozostaje `pending`, dopóki badacz nie uzupełni wniosku w `docs/RESEARCH_LOG.md`. Plan podaje powód i komendę `narrate`. Nagłówki, korekty danych i niewypełniony szkic zachowują status obserwacji.
+
+Po otwarciu szkic zawiera poniższy blok. Zachowaj jeden znacznik w sekcji `## RRRR-MM-DD — <id>: tytuł` i zastąp pola własnym tekstem.
+
+```markdown
+<!-- closure <id> <opened_at_commit> <bramka> <status> -->
+Uzasadnienie: _do uzupełnienia_
+Co dalej: _do uzupełnienia_
+```
+
+Użyj pełnego `opened_at_commit` z rekordu, wyniku treningu (`passed`, `failed`, `unknown`) i końcowego statusu (`confirmed`, `rejected`, `inconclusive`). Przykładowo bramka `failed` i holdout `inconclusive` dają `rejected`. Po walidacji plan pokazuje `done`. Przy konflikcie sprawdź wpis i źródło wyników. Zachowaj rekord otwarcia bez zmian.
+
 ## Komendy danych
 
 | Komenda | Co robi |

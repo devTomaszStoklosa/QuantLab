@@ -75,6 +75,7 @@ Chronologiczny zapis hipotez: co testowane, jak, z jakim wynikiem i wnioskiem. W
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.42 wobec średniej przetasowań 0.56 (odch. std. 0.51) — faktyczny timing wypadł **gorzej** niż przeciętne losowe sparowanie tych samych pozycji z tymi samymi zwrotami (wyższy niż tylko 38.7% przetasowań). Strategia miała pozycję we wszystkich 730 dniach holdoutu, więc wynik nie ma flagi niskiej wiarygodności. **Werdykt holdoutu: `inconclusive`** (Sharpe 0.37 > 0, ale p ≥ 0.1).
 
+<!-- closure momentum_v1 ea7be8c6c0a2389c2692a182886c88a2dc5936f6 passed inconclusive -->
 **Wniosek: `inconclusive`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward zaliczony, holdout `inconclusive` → `inconclusive`. `confirmed` wymagałby zaliczenia obu bramek.
@@ -155,6 +156,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.68 wobec średniej przetasowań 0.04 (odch. std. 1.16); wyższy niż 70.5% przetasowań. Strategia miała pozycję przez 242 dni, mniej niż rok sesji rynku krypto (365), więc kod oznacza wynik flagą niskiej wiarygodności. **Werdykt holdoutu: `inconclusive`** (Sharpe 0.52 > 0, ale p ≥ 0.1).
 
+<!-- closure momentum_select_v1 1efbf4ddbd0d4a5ed361af0d4582d06475fdda4f passed inconclusive -->
 **Wniosek: `inconclusive`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: bramka CPCV zaliczona, holdout `inconclusive` → `inconclusive`. `confirmed` wymagałby zaliczenia obu bramek.
@@ -254,6 +256,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.59 wobec średniej przetasowań 0.13 (odch. std. 0.68); wyższy niż 75.5% przetasowań. Strategia miała pozycję przez 242 dni, mniej niż rok sesji rynku krypto (365), więc kod oznacza wynik flagą niskiej wiarygodności. **Werdykt holdoutu: `inconclusive`** (Sharpe 0.48 > 0, ale p ≥ 0.1).
 
+<!-- closure momentum_voltarget_v1 6672b2d347d153c10710dad739a8dec86a50fbdb passed inconclusive -->
 **Wniosek: `inconclusive`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward zaliczony, holdout `inconclusive` → `inconclusive`. `confirmed` wymagałby zaliczenia obu bramek.
@@ -360,6 +363,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.26 wobec średniej przetasowań 0.30 (odch. std. 0.31); wyższy niż 44.7% przetasowań. Strategia miała pozycję przez 2176 dni, więc wynik nie ma flagi niskiej wiarygodności. **Werdykt holdoutu: `inconclusive`** (Sharpe 0.07 > 0, ale p ≥ 0.1).
 
+<!-- closure momentum_voltarget_multiasset_v1 10a5f7dbeb038d2f9faee48296374558a8f84358 passed inconclusive -->
 **Wniosek: `inconclusive`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward zaliczony, holdout `inconclusive` → `inconclusive`. `confirmed` wymagałby zaliczenia obu bramek.
@@ -453,6 +457,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.17 wobec średniej przetasowań 0.29 (odch. std. 0.32); wyższy niż 36.1% przetasowań. Strategia miała pozycję przez 2176 dni, więc wynik nie ma flagi niskiej wiarygodności. **Werdykt holdoutu: `inconclusive`** (Sharpe 0.03 > 0, ale p ≥ 0.1). Ujemny CAGR przy dodatnim Sharpe nie jest sprzecznością: Sharpe liczy średnią arytmetyczną dziennych zwrotów, a CAGR geometryczną, niższą mniej więcej o połowę wariancji. Przy średniej bliskiej zera ta różnica zmienia znak.
 
+<!-- closure momentum_multiasset_v1 20b7b8ed6cafa816929ef9231804c462dff631b0 failed rejected -->
 **Wniosek: `rejected`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward niezaliczony, więc `rejected` bez względu na werdykt holdoutu (`inconclusive`).
@@ -531,6 +536,7 @@ Co dalej:
 
 **Strategia nie otworzyła w holdoucie żadnej pozycji:** 0 dni z pozycją, CAGR 0.00%, max drawdown 0.00%, a Sharpe i p są nieokreślone. Test permutacyjny nie miał czego tasować. **Werdykt holdoutu: `inconclusive`**, z zamrożonej reguły „brak pozycji (Sharpe nieokreślony) → `inconclusive`”.
 
+<!-- closure pairs_v1 dbbea9e859b92c584c462543b663297ced449794 unknown inconclusive -->
 **Wniosek: `inconclusive`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward nierozstrzygnięty, holdout `inconclusive` → `inconclusive`.
@@ -619,6 +625,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto −1.06 wobec średniej przetasowań 0.00 (odch. std. 1.23); wyższy niż tylko 19.5% przetasowań. Strategia miała pozycję przez 242 dni, mniej niż rok sesji rynku krypto (365), więc kod oznacza wynik flagą niskiej wiarygodności. **Werdykt holdoutu: `rejected`** (Sharpe netto −1.70 ≤ 0).
 
+<!-- closure mean_reversion_v1 bc29f3f6d32dd56b573bb11d498dd3ae72385e01 failed rejected -->
 **Wniosek: `rejected`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward niezaliczony i holdout `rejected` → `rejected`. Obie bramki odrzucają hipotezę niezależnie od siebie.
@@ -706,6 +713,7 @@ Co dalej:
 
 Test permutacyjny na holdoucie: Sharpe brutto 0.32 wobec średniej przetasowań 0.10 (odch. std. 0.99); wyższy niż 58.9% przetasowań. Strategia miała pozycję przez 242 dni, mniej niż rok sesji rynku krypto (365), więc kod oznacza wynik flagą niskiej wiarygodności. **Werdykt holdoutu: `rejected`** (Sharpe netto −0.20 ≤ 0).
 
+<!-- closure portfolio_v1 b039d37f718926769c5137922d968af9bea1df8a failed rejected -->
 **Wniosek: `rejected`.**
 
 Status wynika mechanicznie z reguł zapisanych przed wynikami: walk-forward niezaliczony i holdout `rejected` → `rejected`.
