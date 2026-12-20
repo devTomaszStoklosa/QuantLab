@@ -73,6 +73,8 @@ uv run quantlab narrate momentum_v1 --output draft.md
 
 Czyta repozytorium i magazyn wyników i wypisuje kroki w kolejności, każdy ze stanem (`done`, `pending`, `blocked` z powodem) i komendą. `--run` wykonuje sprawdzenia środowiska i kroki automatyczne, zatrzymuje się na pierwszym błędzie i nigdy nie otwiera holdoutu, nie commituje ani nie pisze w dzienniku.
 
+Po zmianie danych w definicji uniwersum (np. listy `not_in_source`) lub przy braku odcisku w starszym wyniku plan wymaga ponownego treningu. Do tego czasu krok otwarcia pozostaje zablokowany. Zmiana komentarzy lub formatowania YAML nie wymaga treningu. Istniejący rekord otwarcia zachowuje ważność.
+
 Krok `log:<id>` czeka na rekord otwarcia (`blocked`). Po otwarciu pozostaje `pending`, dopóki badacz nie uzupełni wniosku w `docs/RESEARCH_LOG.md`. Plan podaje powód i komendę `narrate`. Nagłówki, korekty danych i niewypełniony szkic zachowują status obserwacji.
 
 Po otwarciu szkic zawiera poniższy blok. Zachowaj jeden znacznik w sekcji `## RRRR-MM-DD — <id>: tytuł` i zastąp pola własnym tekstem.

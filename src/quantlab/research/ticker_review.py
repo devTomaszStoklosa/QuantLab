@@ -37,7 +37,7 @@ def scope(config: HoldoutConfig, universe: Universe) -> Scope:
         holdout_start=config.start,
         end=end,
         rules=1,
-        universe_hash=sha256(universe.model_dump_json().encode()).hexdigest(),
+        universe_hash=universe.fingerprint(),
         exclusions=universe.not_in_source,
         members={
             i.id: member_spans(universe, i.id, start, end)

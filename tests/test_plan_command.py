@@ -6,13 +6,14 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
+import pyarrow.parquet as pq
 import pytest
 import requests
 from typer.testing import CliRunner
 
 from quantlab import cli
 from quantlab.core.data.provider import PriceBar, WithoutEvents
-from quantlab.core.universe import Instrument
+from quantlab.core.universe import Instrument, Universe
 from quantlab.research.plan import Step
 
 _DEFINITION = """hypothesis: {hypothesis}
@@ -214,6 +215,35 @@ def test_a_run_is_done_until_a_new_trial_on_its_data_makes_it_stale(repo, monkey
         "pending",
         "new trials on its data: new_v1",
     )
+
+
+def test_changed_universe_requires_retraining_before_holdout(repo, monkeypatch) -> None:
+    monkeypatch.setitem(cli._PROVIDERS, "binance", _Walk)
+    monkeypatch.setattr(cli, "_PERMUTATIONS", 20)
+    runner = CliRunner()
+    ran = runner.invoke(cli.app, ["run", "mom_v1"])
+    assert ran.exit_code == 0, ran.output
+    assert _steps()["train:mom_v1"].state == "done"
+
+    original = Universe.load("mvp-crypto")
+    changed = original.model_copy(update={"not_in_source": ["eth-usdt"]})
+    monkeypatch.setattr(Universe, "load", classmethod(lambda cls, name: changed))
+    steps = _steps()
+    assert steps["train:mom_v1"].state == "pending"
+    assert "universe" in steps["train:mom_v1"].reason
+    assert steps["holdout:mom_v1"].state == "blocked"
+
+    reran = runner.invoke(cli.app, ["run", "mom_v1"])
+    assert reran.exit_code == 0, reran.output
+    assert _steps()["holdout:mom_v1"].state == "pending"
+
+    # A legacy run with the same columns and trials cannot prove its universe.
+    path = cli._RESULTS_DIR / "mom_v1" / "run.parquet"
+    table = pq.read_table(path)
+    pq.write_table(table.replace_schema_metadata(None), path)
+    legacy = _steps()
+    assert legacy["train:mom_v1"].state == "pending"
+    assert legacy["holdout:mom_v1"].state == "blocked"
 
 
 def test_log_requires_a_valid_closure(repo) -> None:

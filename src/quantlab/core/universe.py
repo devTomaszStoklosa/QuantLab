@@ -2,6 +2,7 @@ import importlib.resources
 import math
 from collections import defaultdict
 from datetime import date
+from hashlib import sha256
 from itertools import pairwise
 from typing import Literal, Self, get_args
 
@@ -173,6 +174,10 @@ class Universe(BaseModel):
             for instrument in self.instruments
             if instrument.id in needed or instrument.id == self.market_proxy
         ]
+
+    def fingerprint(self) -> str:
+        """Hash the validated universe, independent of YAML formatting and comments."""
+        return sha256(self.model_dump_json().encode()).hexdigest()
 
     @classmethod
     def load(cls, name: str) -> "Universe":
