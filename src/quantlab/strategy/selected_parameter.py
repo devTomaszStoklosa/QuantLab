@@ -121,7 +121,7 @@ class SelectedParameter:
         }
         start = common_start(known, self.warm_up_days, self.history_start)
         days = 0 if start is None else (last_day - start).days + 1
-        nothing = {label: None for label in self.variants}
+        nothing = dict.fromkeys(self.variants)
         if start is None or days < self.min_history_days:
             return SelectionRecord(
                 year=year,

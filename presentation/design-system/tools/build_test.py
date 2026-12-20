@@ -1,6 +1,5 @@
 """Assemble standalone test pages (tokens + bundle + preview) for headless rendering."""
 
-import glob
 import json
 import os
 from pathlib import Path
@@ -33,9 +32,9 @@ bundle = Path("project/components/bundle.js").read_text()
 bundle_css = Path("project/components/bundle.css").read_text()
 head = f"<head><style>{css}</style><style>{bundle_css}</style><script>{libs}</script><script>{bundle}</script>"
 Path("test").mkdir(exist_ok=True)
-for p in glob.glob("project/components/*/preview.html"):
-    name = p.split("/")[-2]
-    src = Path(p).read_text()
+for p in Path("project/components").glob("*/preview.html"):
+    name = p.parent.name
+    src = p.read_text()
     for th in ("light", "dark"):
         html = src.replace('<html lang="en">', f'<html lang="en" data-theme="{th}">')
         html = html.replace("<html>", f'<html data-theme="{th}">').replace("<head>", head, 1)

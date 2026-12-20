@@ -1113,12 +1113,12 @@ def run(
         ShockScenario(
             name=f"crash-{_STRESS_SHOCK:.0%}",
             description=f"every instrument -{_STRESS_SHOCK:.0%} at once",
-            shocks={instrument_id: -_STRESS_SHOCK for instrument_id in instrument_ids},
+            shocks=dict.fromkeys(instrument_ids, -_STRESS_SHOCK),
         ),
         ShockScenario(
             name=f"rally-{_STRESS_SHOCK:.0%}",
             description=f"every instrument +{_STRESS_SHOCK:.0%} at once; hurts short positions",
-            shocks={instrument_id: _STRESS_SHOCK for instrument_id in instrument_ids},
+            shocks=dict.fromkeys(instrument_ids, _STRESS_SHOCK),
         ),
         worst_day_scenario(
             f"worst-{market_proxy.split('-')[0]}-day",

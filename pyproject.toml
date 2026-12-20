@@ -37,6 +37,11 @@ dev = [
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP", "SIM", "C4", "PTH", "RUF"]
+# Polish typography in strings is intentional.
+ignore = ["RUF001"]
+
 [tool.ruff.format]
 # Markdown code blocks are left as written: the design documents in docs/specs
 # are frozen RoleKit artifacts whose aligned comments are deliberate (#129).
