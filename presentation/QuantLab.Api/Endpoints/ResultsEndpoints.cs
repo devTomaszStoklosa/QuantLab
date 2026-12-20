@@ -15,6 +15,14 @@ public static class ResultsEndpoints
         var api = app.MapGroup("/api");
         api.MapGet("/health", (IResultsStore store) => store.Health());
         api.MapGet("/overview", Overview);
+        api.MapGet("/comparison", (string? ids, IResultsStore store) =>
+        {
+            var names = ids?.Split(',', StringSplitOptions.TrimEntries) ?? [];
+            if (names.Length is < 2 or > 5 || names.Contains("") || names.Distinct().Count() != names.Length)
+                return Results.Problem(statusCode: 400, title: "Choose 2 to 5 distinct hypotheses");
+            var rows = store.Comparison(names);
+            return rows.Count == names.Length ? Results.Ok(rows) : Results.Problem(statusCode: 404, title: "Unknown hypothesis");
+        });
         api.MapGet("/hypotheses", (IResultsStore store) => store.Hypotheses());
         api.MapGet("/hypotheses/{id}", (string id, IResultsStore store) =>
             store.Hypothesis(id) is { } detail ? Results.Ok(detail) : UnknownHypothesis(id));

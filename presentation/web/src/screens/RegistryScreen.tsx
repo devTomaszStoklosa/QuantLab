@@ -81,6 +81,7 @@ const COLUMNS: Column<Row>[] = [
 
 export function RegistryScreen() {
   const registry = useResource('hypotheses', api.hypotheses);
+  const [selected, setSelected] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>('all');
 
   if (registry.state === 'loading') return <Loading />;
@@ -107,6 +108,15 @@ export function RegistryScreen() {
     );
   }
 
+  const selection: Column<Row> = {
+    key: 'id',
+    label: 'Compare',
+    render: (id: string) => (
+      <input type="checkbox" aria-label={`Compare ${id}`} checked={selected.includes(id)}
+        disabled={selected.length >= 5 && !selected.includes(id)}
+        onChange={() => setSelected(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])} />
+    ),
+  };
   const count = (status: Status) => hypotheses.filter((h) => h.status === status).length;
   const rows: Row[] = hypotheses
     .filter((h) => tab === 'all' || h.status === tab)
@@ -127,6 +137,12 @@ export function RegistryScreen() {
       />
       <QF.Panel flush>
         <div style={{ padding: '0 16px' }}>
+          <p>
+            {selected.length >= 2
+              ? <a href={href.comparison(selected)}>Compare {selected.length} hypotheses →</a>
+              : 'Select 2–5 hypotheses to compare'}
+            {selected.length > 0 && <button style={{ marginLeft: 12 }} onClick={() => setSelected([])}>Clear selection</button>}
+          </p>
           <QF.Tabs
             value={tab}
             onChange={(value) => setTab(value as Tab)}
@@ -141,7 +157,7 @@ export function RegistryScreen() {
             No hypothesis has this status.
           </p>
         ) : (
-          <QF.DataTable rows={rows} columns={COLUMNS} />
+          <QF.DataTable rows={rows} columns={[selection, ...COLUMNS]} />
         )}
       </QF.Panel>
       <Disclaimer />

@@ -38,7 +38,7 @@ Tabele `selection`, `cpcv_paths` i `cpcv_choices` są puste dla hipotez bez siat
 
 ## Wersja schematu
 
-`SCHEMA_VERSION` (obecnie 3) jest zapisana w kolumnie `schema_version` rejestru i `run.parquet`. Zmiana nazwy lub typu kolumny podnosi wersję; API zgłasza niezgodny magazyn w `GET /api/health` (`compatible`) i odmawia odczytu. Dodanie tabeli, którą czytelnicy traktują jako opcjonalną (jak `narrative`), wersji nie podnosi. Przebieg zapisany w starszym schemacie nie liczy się jako wykonany w `quantlab plan`.
+`SCHEMA_VERSION` (obecnie 4) jest zapisana w kolumnie `schema_version` rejestru i `run.parquet`. Zmiana nazwy lub typu kolumny podnosi wersję; API zgłasza niezgodny magazyn w `GET /api/health` (`compatible`) i odmawia odczytu. Dodanie tabeli, którą czytelnicy traktują jako opcjonalną (jak `narrative`), wersji nie podnosi. Przebieg zapisany w starszym schemacie nie liczy się jako wykonany w `quantlab plan`.
 
 ## `hypotheses.parquet` (rejestr)
 
@@ -112,3 +112,11 @@ W istniejącej tabeli `diagnostics` tytuł `Ticker audit: verified` grupuje licz
 - `items` zawiera ID, rynek (uniwersum), strategię, etap, status rejestru jako werdykt, stan danych i działania z kodem, stanem, tytułem, krokiem i uzasadnieniem.
 - `summaries` zawiera liczniki dla wyborów rynku i strategii. Pusty ciąg obejmuje wszystkie wartości danego filtra. Brak pary oznacza brak dopasowań.
 - `GET /api/overview` zwraca 200 z migawką lub pustymi listami przy braku rejestru lub hipotez. Dla niepustego rejestru brak migawki daje 404, niezgodny odcisk 409, a nieobsługiwany schemat lub uszkodzony JSON 503.
+
+## Porównanie hipotez (q18, schemat 4)
+
+Kolumna `comparison` (UTF-8, JSON) w `run.parquet` zawiera kalendarz, walutę kwotowaną, definicję zwrotu (całkowity albo ponad gotówkę), benchmark (np. BIL), liczbę okresów w roku i skrót SHA-256 dat sesji. Zmienność to odchylenie standardowe próby zwrotów netto razy pierwiastek z liczby okresów w roku. Koszty są sumą opłat przeliczonych według poprzedniej wartości kapitału, w jednostkach kapitału początkowego.
+
+W `hypotheses.parquet` kolumna `comparison` zawiera obiekty `training` i `holdout` (null do otwarcia). Poza kontekstem zawierają daty, model kosztów, status, miary i mapę `pairs` z polami `compatible` i `warnings`. Python wymaga zgodności dat, sesji, kalendarza, waluty, zwrotu, benchmarku, annualizacji i modelu kosztów. Nowe zapisy otwarcia zachowują kontekst bez krzywej. Braki w starych zapisach pozostają brakami.
+
+Po migracji z v3 odśwież rejestr przez `uv run quantlab registry`. Do prezentacji treningu potrzebny jest przebieg zapisany przez `uv run quantlab run <id>` w v4. Nie powtarzaj otwarć. W repozytorium pozostają tylko syntetyczne magazyny demo (ADR-0010).

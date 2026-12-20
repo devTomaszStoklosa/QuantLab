@@ -387,7 +387,11 @@ def test_the_committed_synthetic_store_is_what_the_pipeline_writes(tmp_path, mon
     for name in _files(generated):
         committed, fresh = pq.read_table(FIXTURE / name), pq.read_table(generated / name)
         assert committed.schema.remove_metadata() == fresh.schema.remove_metadata(), name
-        assert _same(committed.to_pylist(), fresh.to_pylist()), (
+        actual, expected = committed.to_pylist(), fresh.to_pylist()
+        for row in actual + expected:
+            if "comparison" in row:
+                row["comparison"] = json.loads(row["comparison"])
+        assert _same(actual, expected), (
             f"{name} differs from what the pipeline writes; regenerate the synthetic store"
         )
 

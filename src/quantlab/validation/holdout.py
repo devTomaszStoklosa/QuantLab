@@ -94,6 +94,7 @@ class HoldoutRecord(BaseModel):
     permutation: dict
     criterion: str
     verdict: HoldoutVerdict
+    comparison: dict | None = None
 
 
 def write_holdout_record(path: Path, record: HoldoutRecord) -> None:

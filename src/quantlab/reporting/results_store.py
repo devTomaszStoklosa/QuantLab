@@ -2,8 +2,7 @@
 
 The presentation layer (q7, ADR-0008) reads these files and nothing else, so
 every number is computed before it gets here; this module lays the numbers out
-as tables and computes nothing but the monthly and yearly returns and drawdowns the
-tear-sheet also shows, and the registry status from the recorded gates. The
+as tables and prepares the registry status and partition compatibility flags. The
 schema is the contract with the .NET API: renaming a column or changing its
 type raises SCHEMA_VERSION. Schema: docs/specs/q7-dotnet-react-presentation/02-spec.md.
 """
@@ -19,6 +18,7 @@ import pyarrow.parquet as pq
 from pydantic import BaseModel, model_validator
 
 from quantlab.attribution.trade_ledger import PnlGroup, Trade
+from quantlab.reporting.comparison import compare
 from quantlab.reporting.cost_comparison import CostSensitivity
 from quantlab.reporting.grid_report import GridReport
 from quantlab.reporting.metrics import drawdown_series, monthly_returns, yearly_returns
@@ -31,7 +31,7 @@ from quantlab.risk.regime import VOLATILITY_REGIMES
 from quantlab.validation.cpcv import CPCV_GATE_RULE
 from quantlab.validation.holdout import HoldoutRecord, holdout_passed, read_holdout_record
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 REGISTRY_FILE = "hypotheses.parquet"
 RUN_FILE = "run.parquet"
 
@@ -50,6 +50,7 @@ def _optional(name: str, kind: pa.DataType) -> pa.Field:
 REGISTRY_SCHEMA = pa.schema(
     [
         _field("schema_version", pa.int64()),
+        _field("comparison", pa.string()),
         _field("hypothesis", pa.string()),
         _field("strategy", pa.string()),
         _field("universe", pa.string()),
@@ -86,6 +87,7 @@ REGISTRY_SCHEMA = pa.schema(
 RUN_SCHEMA = pa.schema(
     [
         _field("schema_version", pa.int64()),
+        _field("comparison", pa.string()),
         _field("hypothesis", pa.string()),
         _field("run_id", pa.string()),
         _field("strategy", pa.string()),
@@ -301,6 +303,7 @@ class RunEvidence(BaseModel):
     bars came from (REQ-705).
     """
 
+    comparison: dict | None = None
     sheet: TearSheet
     cost_sensitivity: CostSensitivity
     trades: list[Trade]
@@ -394,6 +397,7 @@ def _run_row(evidence: RunEvidence) -> dict:
     # Columns are laid out by RUN_SCHEMA, not by this order.
     return {
         "schema_version": SCHEMA_VERSION,
+        "comparison": json.dumps(evidence.comparison or {}),
         "hypothesis": sheet.hypothesis,
         "run_id": run.id,
         "strategy": run.strategy_name,
@@ -640,17 +644,77 @@ def registry_rows(store: Path, definitions_dir: Path) -> list[RegistryRow]:
     return rows
 
 
+def _comparisons(store: Path, rows: list[RegistryRow]) -> dict[str, str]:
+    training = {}
+    opened = {}
+    for row in rows:
+        name = row.hypothesis
+        item = {"status": row.status, "available": row.has_run}
+        training[name] = item
+        if row.has_run:
+            folder = store / name
+            [run] = pq.read_table(
+                folder / RUN_FILE,
+                columns=[
+                    "comparison",
+                    "start",
+                    "end",
+                    "cost_model",
+                    "permutation_p_value",
+                    "run_id",
+                    "data_source",
+                ],
+            ).to_pylist()
+            metrics = pq.read_table(
+                folder / "metrics.parquet", columns=["primary", "cagr", "sharpe", "max_drawdown"]
+            ).to_pylist()
+            primary = next((m for m in metrics if m["primary"]), {})
+            item.update(json.loads(run["comparison"]))
+            item.update(
+                start=run["start"],
+                end=run["end"],
+                costModel=run["cost_model"],
+                runId=run["run_id"],
+                source=run["data_source"],
+                pValue=run["permutation_p_value"],
+                cagr=primary.get("cagr"),
+                sharpe=primary.get("sharpe"),
+                maxDrawdown=primary.get("max_drawdown"),
+            )
+        if h := row.holdout:
+            opened[name] = dict(
+                h.comparison or {},
+                start=h.start,
+                end=h.end,
+                costModel=h.cost_model_name,
+                status=h.verdict,
+                cagr=_number(h.cagr),
+                sharpe=_number(h.sharpe),
+                maxDrawdown=_number(h.max_drawdown),
+                pValue=_number(h.p_value),
+            )
+    compare(training)
+    compare(opened)
+    return {
+        name: json.dumps(
+            {"training": item, "holdout": opened.get(name)}, default=str, allow_nan=False
+        )
+        for name, item in training.items()
+    }
+
+
 def write_registry(
     store: Path, definitions_dir: Path, narrator: Narrator | None = None
 ) -> list[RegistryRow]:
     """Rewrite `store/hypotheses.parquet` from the committed definitions (REQ-710), and
     the narrative of every hypothesis with a stored run (q13, REQ-1330)."""
     rows = registry_rows(store, definitions_dir)
+    comparisons = _comparisons(store, rows)
     records = []
     for row in rows:
         holdout = row.holdout
         records.append(
-            {"schema_version": SCHEMA_VERSION}
+            {"schema_version": SCHEMA_VERSION, "comparison": comparisons[row.hypothesis]}
             | row.model_dump(exclude={"holdout"})
             | {
                 "holdout_opened_at": holdout.opened_at if holdout else None,

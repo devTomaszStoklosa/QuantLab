@@ -1,3 +1,4 @@
+import { ComparisonScreen } from './screens/ComparisonScreen';
 import { useState } from 'react';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { api } from './api';
@@ -39,7 +40,7 @@ export function App() {
       style={{ minHeight: '100vh' }}
     >
       {route.screen === 'overview' ? <OverviewScreen filters={filters} onChange={setFilters} /> :
-        route.screen === 'registry' ? <RegistryScreen /> : <HypothesisScreen key={route.id} id={route.id} />}
+        route.screen === 'comparison' ? <ComparisonScreen ids={route.id} /> : route.screen === 'registry' ? <RegistryScreen /> : <HypothesisScreen key={route.id} id={route.id} />}
     </QF.AppShell>
   );
 }
