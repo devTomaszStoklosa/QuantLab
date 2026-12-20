@@ -67,6 +67,7 @@ class HypothesisState:
     record: bool
     record_committed: bool
     unopened_prerequisites: list[str] = field(default_factory=list)
+    audit_error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -160,12 +161,12 @@ def _hypothesis_state(
         source = universe.source
     except ValueError:
         source = None
-    load_error, unopened = None, []
+    load_error, audit_error, unopened = None, None, []
     try:
         config = load_frozen_holdout(definitions / trial.path).config
 
         if source is not None:
-            _, load_error = validate_review(store, config, universe)
+            _, audit_error = validate_review(store, config, universe)
 
         def component(hypothesis: str):
             return load_frozen_holdout(definitions / f"{hypothesis}.yaml").config
@@ -185,7 +186,8 @@ def _hypothesis_state(
         source=source,
         universe_path=_relative(repository, universe_file),
         universe_committed=universe_file.exists() and _git_committed(universe_file),
-        load_error=load_error,
+        load_error=load_error or audit_error,
+        audit_error=audit_error,
         trials=[t.hypothesis for t in trials_on_same_data(trial.hypothesis, trials)],
         stored=_stored_run(store, trial.hypothesis),
         record_path=_relative(repository, record),

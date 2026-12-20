@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json;
 using QuantLab.Api.Store;
 
 namespace QuantLab.Api.Endpoints;
@@ -12,6 +14,7 @@ public static class ResultsEndpoints
     {
         var api = app.MapGroup("/api");
         api.MapGet("/health", (IResultsStore store) => store.Health());
+        api.MapGet("/overview", Overview);
         api.MapGet("/hypotheses", (IResultsStore store) => store.Hypotheses());
         api.MapGet("/hypotheses/{id}", (string id, IResultsStore store) =>
             store.Hypothesis(id) is { } detail ? Results.Ok(detail) : UnknownHypothesis(id));
@@ -63,6 +66,44 @@ public static class ResultsEndpoints
         });
         return app;
     }
+
+    private static IResult Overview(IResultsStore store)
+    {
+        const string refresh = "Refresh with uv run quantlab registry.";
+        try
+        {
+            var health = store.Health();
+            if (!health.Compatible)
+                return Results.Problem(statusCode: 503, title: "Incompatible registry schema");
+            if (!health.Exists || health.SchemaVersion is null)
+                return Results.Ok(new { items = Array.Empty<object>(), summaries = Array.Empty<object>(), total = 0 });
+
+            var path = Path.Combine(health.ResultsPath, "overview.json");
+            if (!File.Exists(path))
+                return Results.Problem(statusCode: 404, title: "Overview snapshot missing", detail: refresh);
+
+            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            var root = document.RootElement;
+            if (root.GetProperty("schemaVersion").GetInt32() != 1)
+                return Results.Problem(statusCode: 503, title: "Incompatible overview schema", detail: refresh);
+
+            var registry = File.ReadAllBytes(Path.Combine(health.ResultsPath, StoreSchema.RegistryFile));
+            if (root.GetProperty("registryHash").GetString() != Convert.ToHexStringLower(SHA256.HashData(registry)))
+                return Results.Problem(statusCode: 409, title: "Overview is stale", detail: refresh);
+
+            if (root.GetProperty("items").GetArrayLength() != root.GetProperty("total").GetInt32()
+                || root.GetProperty("summaries").GetArrayLength() == 0
+                || string.IsNullOrEmpty(root.GetProperty("dataVersion").GetString()))
+                throw new JsonException();
+            return Results.Ok(root.Clone());
+        }
+        catch (Exception error) when (error is JsonException or IOException or InvalidOperationException
+            or KeyNotFoundException or FormatException or UnauthorizedAccessException)
+        {
+            return Results.Problem(statusCode: 503, title: "Cannot read overview", detail: refresh);
+        }
+    }
+
 
     /// <summary>A resource of the hypothesis's stored run: 404 for an unknown hypothesis
     /// and for one without a run (REQ-724).</summary>

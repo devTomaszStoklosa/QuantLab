@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { OverviewScreen } from './screens/OverviewScreen';
 import { api } from './api';
 import './app.css';
 import { QF, type NavItem } from './design-system';
@@ -8,11 +10,13 @@ import { RegistryScreen } from './screens/RegistryScreen';
 
 const NAV: NavItem[] = [
   { group: 'Research' },
+  { key: 'overview', label: 'Overview', icon: 'flask', href: href.overview },
   { key: 'registry', label: 'Hypothesis registry', icon: 'registry', href: href.registry },
 ];
 
 export function App() {
   const route = useRoute();
+  const [filters, setFilters] = useState({ market: '', strategy: '' });
   const health = useResource('health', api.health);
   const meta =
     health.state !== 'ready'
@@ -22,19 +26,20 @@ export function App() {
         : 'No results store yet';
   return (
     <QF.AppShell
-      active="registry"
+      active={route.screen === 'overview' ? 'overview' : 'registry'}
       nav={NAV}
       search={false}
       workspace="Results store"
       workspaceMeta={meta}
       crumbs={
-        route.screen === 'registry'
+        route.screen === 'overview' ? ['Results store', 'Overview'] : route.screen === 'registry'
           ? ['Results store', 'Hypothesis registry']
           : ['Results store', 'Hypothesis registry', route.id]
       }
       style={{ minHeight: '100vh' }}
     >
-      {route.screen === 'registry' ? <RegistryScreen /> : <HypothesisScreen key={route.id} id={route.id} />}
+      {route.screen === 'overview' ? <OverviewScreen filters={filters} onChange={setFilters} /> :
+        route.screen === 'registry' ? <RegistryScreen /> : <HypothesisScreen key={route.id} id={route.id} />}
     </QF.AppShell>
   );
 }
