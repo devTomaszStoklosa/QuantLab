@@ -117,7 +117,7 @@ public class DetailTests
         Assert.Equal(["regime", "holding_period", "asset_class", "instrument"], groups.Distinct());
         // Momentum has no diagnostics of its own: only the lab's data checks (q14).
         Assert.Equal(
-            ["Data quality"],
+            ["Data quality", "Ticker audit: N/A"],
             detail.GetProperty("diagnostics").EnumerateArray().Select(d => d.GetProperty("title").GetString()).Distinct());
     }
 

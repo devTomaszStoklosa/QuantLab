@@ -706,19 +706,24 @@
       "value": 0
     },
     {
+      "title": "Ticker audit: N/A",
+      "label": "checked",
+      "value": 0
+    },
+    {
       "title": "Sleeve correlations (daily net returns)",
       "label": "demo_momentum ~ demo_reversal",
-      "value": -0.09169403086465616
+      "value": -0.09169403086465608
     },
     {
       "title": "Sleeve correlations (daily net returns)",
       "label": "demo_momentum ~ demo_pairs",
-      "value": -0.09270159563378268
+      "value": -0.09270159563378273
     },
     {
       "title": "Sleeve correlations (daily net returns)",
       "label": "demo_reversal ~ demo_pairs",
-      "value": 0.05916329605053178
+      "value": 0.05916329605053168
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
@@ -728,12 +733,12 @@
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
       "label": "demo_momentum min",
-      "value": 0.11388191077658492
+      "value": 0.1138819107765849
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
       "label": "demo_momentum max",
-      "value": 0.535351488563139
+      "value": 0.5353514885631387
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
@@ -743,17 +748,17 @@
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
       "label": "demo_reversal min",
-      "value": 0.1256938585316503
+      "value": 0.12569385853165033
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
       "label": "demo_reversal max",
-      "value": 0.5519836387500685
+      "value": 0.5519836387500684
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
       "label": "demo_pairs mean",
-      "value": 0.09586663881134934
+      "value": 0.09586663881134935
     },
     {
       "title": "Sleeve weights (inverse_volatility, monthly)",
@@ -778,32 +783,32 @@
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "equal_weight",
-      "value": -0.6118009125124539
+      "value": -0.6118009125124546
     },
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "inverse_volatility (frozen)",
-      "value": -0.5434278986749496
+      "value": -0.5434278986749473
     },
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "risk_parity",
-      "value": -0.5409700216202907
+      "value": -0.5409700216202901
     },
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "demo_momentum alone",
-      "value": -0.6823311008017723
+      "value": -0.6823311008017713
     },
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "demo_reversal alone",
-      "value": -0.28863920427184
+      "value": -0.28863920427183865
     },
     {
       "title": "Net Sharpe by allocation rule and of each sleeve alone",
       "label": "demo_pairs alone",
-      "value": 0.9817279532543843
+      "value": 0.9817279532543873
     }
   ],
   "selection": [],

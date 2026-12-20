@@ -214,3 +214,56 @@ def test_a_run_is_done_until_a_new_trial_on_its_data_makes_it_stale(repo, monkey
         "pending",
         "new trials on its data: new_v1",
     )
+
+
+def test_log_requires_a_valid_closure(repo) -> None:
+    import json
+
+    observations = """## 2026-10-18 — mom_v1: korekta danych
+Obserwacje przed otwarciem.
+## 2026-10-19 — mom_v1: wyniki
+**Wniosek:** _po otwarciu holdoutu._
+"""
+    log = cli._RESEARCH_LOG
+    log.write_text(observations)
+    key = "log:mom_v1"
+    assert _steps()[key].state == "blocked"
+    record = {
+        "hypothesis": "mom_v1",
+        "frozen_at_commit": "a" * 40,
+        "opened_at_commit": "b" * 40,
+        "opened_at": "2026-10-19T12:00:00Z",
+        "start": "2022-06-01",
+        "end": "2022-12-31",
+        "cost_model_name": "test",
+        "cagr": None,
+        "sharpe": 0.1,
+        "sortino": None,
+        "calmar": None,
+        "max_drawdown": None,
+        "p_value": 0.5,
+        "permutation": {},
+        "criterion": "test",
+        "verdict": "inconclusive",
+    }
+    (repo / "mom_v1.opened.json").write_text(json.dumps(record))
+    pending = _steps()[key]
+    assert pending.state == "pending"
+    assert pending.command[:3] == ["quantlab", "narrate", "mom_v1"]
+    closure = f"""<!-- closure mom_v1 {"b" * 40} failed rejected -->
+Uzasadnienie: Bramka treningowa nie przeszła.
+Co dalej: Zakończyć badanie.
+"""
+    for bad, reason in [
+        (closure.replace("rejected", "inconclusive"), "status"),
+        (closure.replace("b" * 40, "c" * 40), "record"),
+        (closure.replace("Zakończyć badanie.", "_do uzupełnienia_"), "Co dalej"),
+        (closure + closure, "multiple"),
+    ]:
+        log.write_text(observations + bad)
+        step = _steps()[key]
+        assert step.state == "pending" and reason in step.reason
+    log.write_text(observations + closure)
+    done = _steps()[key]
+    assert done.state == "done" and done.command is None
+    assert _steps()[key] == done

@@ -647,6 +647,11 @@
       "value": 0
     },
     {
+      "title": "Ticker audit: N/A",
+      "label": "checked",
+      "value": 0
+    },
+    {
       "title": "Cointegration of eth-usdt on btc-usdt",
       "label": "days",
       "value": 1096
@@ -659,7 +664,7 @@
     {
       "title": "Cointegration of eth-usdt on btc-usdt",
       "label": "Engle-Granger statistic",
-      "value": -5.9290339194227375
+      "value": -5.929033919422736
     },
     {
       "title": "Cointegration of eth-usdt on btc-usdt",
@@ -669,7 +674,7 @@
     {
       "title": "Cointegration of eth-usdt on btc-usdt",
       "label": "p-value",
-      "value": 2.306063881021256E-06
+      "value": 2.306063881021282E-06
     },
     {
       "title": "Cointegration of eth-usdt on btc-usdt",
