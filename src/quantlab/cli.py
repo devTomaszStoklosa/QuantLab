@@ -67,6 +67,7 @@ from quantlab.core.universe import ASSET_CLASSES, Universe
 from quantlab.costs.base import CostModel
 from quantlab.costs.naive import NaiveCostModel
 from quantlab.costs.zero import ZeroCostModel
+from quantlab.reporting.comparison import context
 from quantlab.reporting.contrast import return_correlation
 from quantlab.reporting.cost_comparison import cost_sensitivity, run_metrics
 from quantlab.reporting.engine_comparison import (
@@ -673,6 +674,7 @@ def open_frozen_holdout(
     p_value = permutation.detail.get("p_value")  # absent when there was nothing to test
 
     record = HoldoutRecord(
+        comparison=context(run, universe),
         hypothesis=config.hypothesis,
         frozen_at_commit=frozen.frozen_at_commit,
         opened_at=opened_at,
@@ -1277,6 +1279,7 @@ def run(
     stored = write_run(
         _RESULTS_DIR,
         RunEvidence(
+            comparison=context(sheet.run, universe),
             sheet=sheet,
             cost_sensitivity=sensitivity,
             trades=trades,

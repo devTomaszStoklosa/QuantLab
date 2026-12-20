@@ -309,6 +309,7 @@ async function get<T>(path: string): Promise<T> {
 const hypothesisPath = (id: string) => `/api/hypotheses/${encodeURIComponent(id)}`;
 
 export const api = {
+  comparison: (ids: string) => get<ComparisonRow[]>("/api/comparison?ids=" + encodeURIComponent(ids)),
   overview: () => get<Overview>('/api/overview'),
   health: () => get<StoreHealth>('/api/health'),
   hypotheses: () => get<HypothesisSummary[]>('/api/hypotheses'),
@@ -353,4 +354,31 @@ interface Overview {
   synthetic?: boolean;
   dataVersion?: string;
   items: OverviewItem[];
+}
+
+export interface Partition {
+  status: string;
+  source?: string;
+  start?: string;
+  end?: string;
+  currency?: string;
+  returns?: string;
+  benchmark?: string;
+  annualization?: number;
+  calendar?: string;
+  costModel?: string;
+  cagr?: number | null;
+  sharpe?: number | null;
+  maxDrawdown?: number | null;
+  volatility?: number | null;
+  costs?: number | null;
+  pValue?: number | null;
+  pairs: Record<string, { compatible: boolean; warnings: string[] }>;
+}
+
+export interface ComparisonRow {
+  id: string;
+  training: Partition;
+  holdout: Partition | null;
+  series?: EquityPoint[];
 }

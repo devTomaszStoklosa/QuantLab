@@ -173,6 +173,10 @@ Opis wyniku hipotezy po polsku, składany przez `TemplateNarrator` z faktów w m
 
 Slice'y: N1 dokumentacja · N2 fakty, narrator, szkic wpisu, `quantlab narrate` · N3 opis w magazynie, API i aplikacji · N4 dokumentacja użytkowa.
 
+### [q18-comparison](specs/q18-comparison/01-story.md) (#193)
+
+Rejestr pozwala porównać 2–5 hipotez. Osobne zestawienia treningu i otwartych holdoutów mają eksport CSV. Wykresy wymagają zgodnych szeregów.
+
 ### [q17-overview](specs/q17-overview/01-story.md) (#192)
 
 Overview pokazuje etap, werdykt, stan danych i działania z planu. Filtry rynku i strategii zawężają liczniki oraz listę hipotez.

@@ -4,6 +4,7 @@ namespace QuantLab.Api.Store;
 public interface IResultsStore
 {
     StoreHealth Health();
+    IReadOnlyList<System.Text.Json.Nodes.JsonObject> Comparison(string[] ids);
 
     /// <summary>Every registry row in registry order; empty when there is no store.</summary>
     IReadOnlyList<HypothesisSummary> Hypotheses();

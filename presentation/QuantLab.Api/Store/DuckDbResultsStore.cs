@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Data.Common;
 using DuckDB.NET.Data;
 using Microsoft.Extensions.Options;
@@ -38,6 +40,61 @@ public sealed class DuckDbResultsStore(IOptions<ResultsOptions> options, IHostEn
     private readonly string _root = Path.GetFullPath(options.Value.Path, environment.ContentRootPath);
 
     private string RegistryPath => Path.Combine(_root, StoreSchema.RegistryFile);
+
+    public IReadOnlyList<JsonObject> Comparison(string[] ids)
+    {
+        if (!File.Exists(RegistryPath)) return [];
+        using var db = Open();
+        EnsureCompatible(db, RegistryPath);
+        var parameters = ids.Select((id, i) => (Key: $"id{i}", Value: (object)id))
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
+        var filter = string.Join(", ", parameters.Keys.Select(key => "$" + key));
+        var rows = Query(db, RegistryPath,
+            $"""
+            SELECT hypothesis, comparison, holdout_opened_at IS NOT NULL AS opened
+            FROM read_parquet($path) WHERE hypothesis IN ({filter})
+            """,
+            row => (Id: row.Text("hypothesis"), Data: JsonNode.Parse(row.Text("comparison"))!.AsObject(),
+                    Opened: row.Flag("opened")), parameters).ToDictionary(row => row.Id);
+        if (rows.Count != ids.Length) return [];
+
+        var result = new List<JsonObject>();
+        foreach (var id in ids)
+        {
+            var entry = rows[id];
+            var data = entry.Data;
+            data["id"] = id;
+            if (!entry.Opened) data["holdout"] = null;
+            foreach (var section in new[] { "training", "holdout" })
+            {
+                if (data[section]?["pairs"] is not JsonObject pairs) continue;
+                foreach (var peer in pairs.Select(p => p.Key).ToArray())
+                    if (!rows.TryGetValue(peer, out var other) || (section == "holdout" && !other.Opened))
+                        pairs.Remove(peer);
+            }
+            result.Add(data);
+        }
+
+        if (result.All(row => row["training"]?["pairs"] is JsonObject pairs &&
+            pairs.Count == ids.Length - 1 && pairs.All(p => p.Value?["compatible"]?.GetValue<bool>() == true)))
+        {
+            var series = new List<IReadOnlyList<EquityPoint>>();
+            foreach (var row in result)
+            {
+                var id = row["id"]!.GetValue<string>();
+                var run = TablePath(id, "run");
+                EnsureCompatible(db, run);
+                var current = Query(db, run, "SELECT run_id FROM read_parquet($path)", r => r.Text("run_id")).Single();
+                if (current != row["training"]!["runId"]!.GetValue<string>()) return result;
+                var points = Query(db, TablePath(id, "equity"),
+                    "SELECT ts, equity, drawdown FROM read_parquet($path) ORDER BY ts", Rows.Equity);
+                series.Add(points);
+            }
+            foreach (var (row, points) in result.Zip(series))
+                row["series"] = JsonSerializer.SerializeToNode(points, JsonSerializerOptions.Web);
+        }
+        return result;
+    }
 
     private string TablePath(string hypothesis, string table) =>
         Path.Combine(_root, hypothesis, $"{table}.parquet");
