@@ -82,7 +82,10 @@ class _Tiingo:
         self.listed.append(instrument.symbol)
         return _LISTINGS.get(instrument.symbol)
 
-    def fetch(self, instrument: Instrument, start: date, end: date) -> list[PriceBar]:
+    def fetch(self, *args):
+        raise AssertionError("unexpected price request")
+
+    def cached_bars(self, instrument: Instrument, start: date, end: date) -> list[PriceBar]:
         self.fetched.append((instrument.symbol, start, end))
         return [
             PriceBar(
@@ -129,6 +132,7 @@ success_criterion: {description: test, min_sharpe: 0.0, max_p_value: 0.1}
             capture_output=True,
         )
     monkeypatch.setattr(cli, "_HOLDOUT_DIR", repo)
+    monkeypatch.setattr(cli, "_RESULTS_DIR", tmp_path / "results")
     monkeypatch.setattr(Universe, "load", classmethod(lambda cls, name: _SP500))
     tiingo = _Tiingo()
     monkeypatch.setitem(cli._LISTING_SOURCES, "tiingo", lambda: tiingo)
@@ -197,3 +201,71 @@ def test_the_audit_checks_the_s_and_p_500_universe_only() -> None:
 
     assert result.exit_code == 1
     assert "audit-tickers checks the sp500 universe's former members" in result.output
+
+
+def test_review_blocks_before_prices_and_binds_decisions_to_the_universe(tmp_path, monkeypatch):
+    from quantlab.research.ticker_review import Review, review_path, validate_review
+
+    result, provider = _audit(tmp_path, monkeypatch)
+    assert result.exit_code == 0, result.output
+    path = review_path(cli._RESULTS_DIR, "audit_v1")
+    review = Review.model_validate_json(path.read_bytes())
+    assert review.findings["ep"].decision == "pending"
+    assert review.findings["gone"].reason == "no_coverage"
+    review.author = "Reviewer"
+    review.reviewed_on = date.today()
+    review.rationale = "Compared issuer records"
+    review.findings["gone"].decision = "missing"
+    review.findings["ep"].decision = "conflict"
+    path.write_text(review.model_dump_json())
+    provider.fetched.clear()
+    for command in ["open-holdout", "run", "check-data"]:
+        blocked = CliRunner().invoke(cli.app, [command, "audit_v1"])
+        assert blocked.exit_code == 1, blocked.output
+        assert "issuer conflict" in blocked.output and "audit-tickers" in blocked.output
+    steps = {step.key: step for step in cli._plan()}
+    assert "audit-tickers" in steps["train:audit_v1"].reason
+    assert steps["holdout:audit_v1"].state == "blocked"
+    assert not provider.fetched
+    assert not cli._record_path("audit_v1").exists()
+
+    review.findings["ep"].decision = "rename"
+    path.write_text(review.model_dump_json())
+    config = cli._load_definition("audit_v1").config
+    assert validate_review(cli._RESULTS_DIR, config, _SP500) == (review, None)
+    changed = _SP500.model_copy(update={"not_in_source": ["mil", "ep"]})
+    assert "stale" in validate_review(cli._RESULTS_DIR, config, changed)[1]
+
+
+def test_partial_name_match_needs_a_decision_and_changed_evidence_resets_it(tmp_path, monkeypatch):
+    from quantlab.research.ticker_review import Review, review_path
+
+    monkeypatch.setitem(_LISTINGS, "EP", Listing("El Paso Energy", date(1990, 1, 1), _TRAINING_END))
+    result, _ = _audit(tmp_path, monkeypatch)
+    assert result.exit_code == 0
+    path = review_path(cli._RESULTS_DIR, "audit_v1")
+    review = Review.model_validate_json(path.read_bytes())
+    assert review.findings["ep"].decision == "pending"
+    review.findings["ep"].decision = "rename"
+    path.write_text(review.model_dump_json())
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["audit-tickers", "audit_v1"]).exit_code == 0
+    assert Review.model_validate_json(path.read_bytes()) == review
+    monkeypatch.setitem(_LISTINGS, "EP", Listing("El Paso Oil", date(1990, 1, 1), _TRAINING_END))
+    assert runner.invoke(cli.app, ["audit-tickers", "audit_v1"]).exit_code == 0
+    assert Review.model_validate_json(path.read_bytes()).findings["ep"].decision == "pending"
+
+
+def test_listing_without_price_dates_is_not_proof_of_identity(tmp_path, monkeypatch):
+    from quantlab.research.ticker_review import Review, review_path, validate_review
+
+    monkeypatch.setitem(_LISTINGS, "EP", Listing("El Paso Corp.", None, None))
+    result, _ = _audit(tmp_path, monkeypatch)
+    assert result.exit_code == 0
+    path = review_path(cli._RESULTS_DIR, "audit_v1")
+    review = Review.model_validate_json(path.read_bytes())
+    assert review.findings["ep"].reason == "no_coverage"
+    config = cli._load_definition("audit_v1").config
+    for invalid in ("", "{}"):
+        path.write_text(invalid)
+        assert "audit-tickers" in validate_review(cli._RESULTS_DIR, config, _SP500)[1]

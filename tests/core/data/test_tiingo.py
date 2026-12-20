@@ -426,3 +426,10 @@ def test_a_ticker_tiingo_does_not_know_has_no_listing_and_is_asked_once() -> Non
         assert TiingoProvider().listing(_SYN) is None
 
     assert get.call_count == 1
+
+
+def test_audit_cache_miss_neither_requests_nor_writes_prices(tmp_path) -> None:
+    with patch("quantlab.core.data.tiingo.requests.get") as request:
+        assert TiingoProvider().cached_bars(_SYN, _START, _END) == []
+        request.assert_not_called()
+    assert not (tmp_path / "data").exists()

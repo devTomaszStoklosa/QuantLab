@@ -133,9 +133,18 @@ describe('HypothesisScreen', () => {
     expect(screen.getByText('1 of 1 look left')).toBeInTheDocument();
   });
 
+  it('distinguishes older runs from markets outside the ticker audit', async () => {
+    renderWith('demo_pairs', {
+      ...ROUTES,
+      '/api/hypotheses/demo_pairs': { ...captured.pairs, diagnostics: [] },
+    });
+    expect(await screen.findByRole('heading', { name: 'Ticker audit: unknown' })).toBeInTheDocument();
+  });
+
   it("shows a pairs run's training diagnostics", async () => {
     renderWith('demo_pairs');
 
+    expect(await screen.findByRole('heading', { name: 'Ticker audit: N/A' })).toBeInTheDocument();
     const diagnostics = within(await screen.findByRole('heading', { name: 'Cointegration of eth-usdt on btc-usdt' }).then((h) => h.closest('section')!));
     expect(diagnostics.getByText('hedge ratio')).toBeInTheDocument();
     expect(diagnostics.getByText('1096')).toBeInTheDocument();

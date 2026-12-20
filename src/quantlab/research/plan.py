@@ -20,6 +20,7 @@ from pydantic import BaseModel
 from quantlab.core.universe import Universe
 from quantlab.reporting.results_store import RUN_FILE, SCHEMA_VERSION
 from quantlab.research.documentation import Documentation, closure_problem, log_entries
+from quantlab.research.ticker_review import validate_review
 from quantlab.research.trials import Trial, registered_trials, trials_on_same_data
 from quantlab.validation.holdout import HoldoutNotFrozenError, load_frozen_holdout
 
@@ -155,12 +156,16 @@ def _hypothesis_state(
     universe_name = trial.universe
     universe_file = universes / f"{universe_name}.yaml"
     try:
-        source = Universe.load(universe_name).source
+        universe = Universe.load(universe_name)
+        source = universe.source
     except ValueError:
         source = None
     load_error, unopened = None, []
     try:
         config = load_frozen_holdout(definitions / trial.path).config
+
+        if source is not None:
+            _, load_error = validate_review(store, config, universe)
 
         def component(hypothesis: str):
             return load_frozen_holdout(definitions / f"{hypothesis}.yaml").config
@@ -199,6 +204,8 @@ def _relative(repository: Path, path: Path) -> str:
 
 def _stale(state: HypothesisState) -> str | None:
     """Why the stored run is not current, or None when it is (REQ-1003)."""
+    if state.load_error:
+        return state.load_error
     stored = state.stored
     if stored is None:
         return "no run in the results store"

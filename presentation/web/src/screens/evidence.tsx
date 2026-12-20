@@ -391,6 +391,9 @@ export function DiagnosticsPanel({ diagnostics, hypothesis }: { diagnostics: Dia
   const titles = [...new Set(diagnostics.map((d) => d.title))];
   return (
     <>
+      {!titles.some((title) => title.startsWith('Ticker audit: ')) && (
+        <QF.Panel title="Ticker audit: unknown"><p>No issuer review was recorded for this run.</p></QF.Panel>
+      )}
       {titles.map((title) => (
         <QF.Panel key={title} title={title} subtitle={`Training ${range(hypothesis.trainingStart, hypothesis.trainingEnd)}`} footer={<Descriptive />}>
           <KeyValues

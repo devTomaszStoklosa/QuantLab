@@ -217,6 +217,14 @@ class TiingoProvider:
         )
 
     def fetch(self, instrument: Instrument, start: date, end: date) -> list[PriceBar]:
+        return self._bars(instrument, self._prices(instrument, start, end))
+
+    def cached_bars(self, instrument: Instrument, start: date, end: date) -> list[PriceBar]:
+        rows = read_cached_json(_SOURCE, "prices", instrument.symbol, str(start), str(end))
+        return self._bars(instrument, rows or [])
+
+    @staticmethod
+    def _bars(instrument: Instrument, rows: list[dict]) -> list[PriceBar]:
         return [
             PriceBar(
                 instrument_id=instrument.id,
@@ -229,7 +237,7 @@ class TiingoProvider:
                 adj_close=None if row.get("adjClose") is None else float(row["adjClose"]),
                 source=_SOURCE,
             )
-            for row in self._prices(instrument, start, end)
+            for row in rows
         ]
 
     def events(self, instrument: Instrument, start: date, end: date) -> InstrumentEvents:
