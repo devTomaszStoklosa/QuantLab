@@ -173,6 +173,14 @@ Opis wyniku hipotezy po polsku, składany przez `TemplateNarrator` z faktów w m
 
 Slice'y: N1 dokumentacja · N2 fakty, narrator, szkic wpisu, `quantlab narrate` · N3 opis w magazynie, API i aplikacji · N4 dokumentacja użytkowa.
 
+### [q16-ticker-audit](specs/q16-ticker-audit/01-story.md) (#191)
+
+Recenzja byłych członków S&P 500 wiąże decyzję o emitencie z okresem i odciskiem uniwersum. Plan, trening, kontrola danych i otwarcie holdoutu sprawdzają tę samą decyzję.
+
+### [q15-research-closure](specs/q15-research-closure/01-story.md) (narzędzie, #190)
+
+Plan odróżnia obserwacje od zweryfikowanego wniosku. Osiem historycznych zamknięć ma znaczniki. Wniosek dla `xsmom_v1` pozostaje zadaniem badacza po otwarciu.
+
 ### q14-data-quality (narzędzie, w toku)
 
 Kontrole pobranych barów po korektach (`core.data.quality`, protokół `DataCheck`): zduplikowane daty i ceny ≤ 0 (błędy), niespójne OHLC, brakujące sesje względem sesji rynku, zamrożone ceny i skrajne ruchy względem odpornej zmienności instrumentu (ostrzeżenia). `quantlab run` i otwarcie holdoutu zatrzymują się na błędach przed obliczeniami. Ostrzeżenia trafiają do diagnostyki „Data quality" (terminal, tear-sheet, magazyn, aplikacja), a `quantlab check-data` wypisuje wszystkie ustalenia dla danych treningowych. Pełna specyfikacja: [specs/q14-data-quality/](specs/q14-data-quality/).

@@ -1,13 +1,13 @@
 from pathlib import Path
 
 from quantlab.reporting.results_store import SCHEMA_VERSION
+from quantlab.research.documentation import Documentation, log_entries
 from quantlab.research.plan import (
     HypothesisState,
     RepositoryState,
     Step,
     StoredRun,
     build_plan,
-    logged_hypotheses,
 )
 
 _CRYPTO = ["mom_v1", "rev_v1", "port_v1"]
@@ -33,7 +33,14 @@ def _hypothesis(name: str, **changes) -> HypothesisState:
 
 def _plan(*hypotheses: HypothesisState, logged: set[str] = frozenset(), dotnet: bool = True):
     steps = build_plan(
-        RepositoryState(hypotheses=list(hypotheses), logged=set(logged), dotnet=dotnet)
+        RepositoryState(
+            hypotheses=list(hypotheses),
+            documentation={
+                h.hypothesis: Documentation(1, None if h.hypothesis in logged else "missing")
+                for h in hypotheses
+            },
+            dotnet=dotnet,
+        )
     )
     return {step.key: step for step in steps}, [step.key for step in steps]
 
@@ -191,5 +198,5 @@ def test_the_research_log_is_read_by_its_entry_headings(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    assert logged_hypotheses(log) == {"momentum_v1", "pairs_v1"}
-    assert logged_hypotheses(tmp_path / "missing.md") == set()
+    assert set(log_entries(log)) == {"momentum_v1", "pairs_v1"}
+    assert set(log_entries(tmp_path / "missing.md")) == set()

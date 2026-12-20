@@ -715,6 +715,11 @@
       "title": "Data quality",
       "label": "extreme moves",
       "value": 0
+    },
+    {
+      "title": "Ticker audit: N/A",
+      "label": "checked",
+      "value": 0
     }
   ],
   "selection": [],

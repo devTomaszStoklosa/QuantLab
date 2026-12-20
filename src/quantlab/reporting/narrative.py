@@ -406,7 +406,7 @@ def _asset_classes(facts: Facts) -> str:
 
 def research_log_draft(facts: Facts, sections: list[Section], today: date) -> str:
     """The draft of a research-log entry in the log's Markdown (REQ-1320, REQ-1321):
-    its heading is the form `quantlab plan` recognizes once committed to the log."""
+    the researcher must complete the closure manually."""
     row = facts.row
     lines = [f"## {today.isoformat()} — {row.hypothesis}: {row.strategy} na {row.universe}", ""]
     for section in sections:
@@ -422,6 +422,16 @@ def research_log_draft(facts: Facts, sections: list[Section], today: date) -> st
             lines.append("|---|" + "---:|" * (len(header) - 1))
             lines.extend("| " + " | ".join(cells) + " |" for cells in body)
         lines.append("")
+    if row.holdout is not None:
+        gate = {True: "passed", False: "failed", None: "unknown"}[facts.run["in_sample_passed"]]
+        lines.extend(
+            [
+                f"<!-- closure {row.hypothesis} {row.holdout.opened_at_commit} {gate} {row.status} -->",
+                "Uzasadnienie: _do uzupełnienia_",
+                "Co dalej: _do uzupełnienia_",
+                "",
+            ]
+        )
     return "\n".join(lines)
 
 
