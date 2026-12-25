@@ -90,6 +90,22 @@ export function HypothesisScreen({ id }: { id: string }) {
         <QF.StageRail stages={stages(detail.data)} />
       </QF.Panel>
       <VerdictBanner {...detail.data} />
+      <QF.Panel title="Research decision">
+        {detail.data.decisions.length === 0 ? <p>No decision recorded.</p> : (
+          <ol className="qf-stack">
+            {detail.data.decisions.map(d => (
+              <li key={d.version}>
+                <strong>{d.version === detail.data.decisions.length ? 'Current · ' : ''}{d.kind}</strong>
+                {' · '}{d.author} · <time dateTime={d.at}>{d.at}</time>
+                <p>{d.reason}</p>
+                {d.condition && <p>Reassess: {d.condition}</p>}
+                {d.idea && <a href={href.hypothesis(d.idea)}>Follow-up: {d.idea}</a>}
+                <small> Version {d.version} · {d.runId === run?.runId ? 'Run' : 'Earlier run'} <code>{d.runId}</code></small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </QF.Panel>
       <div className="ql-workspace">
         <div className="qf-stack">
           {run ? (

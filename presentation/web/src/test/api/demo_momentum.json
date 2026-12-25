@@ -798,5 +798,33 @@
       "section": "Wniosek",
       "text": "Status ko\u0144cowy: rejected. Wynika z regu\u0142 zapisanych przed wynikami: walk-forward niezaliczony, holdout inconclusive \u2192 rejected."
     }
+  ],
+  "decisions": [
+    {
+      "schemaVersion": 1,
+      "hypothesis": "demo_momentum",
+      "runId": "00000000-0000-0000-0000-000000000004",
+      "version": 1,
+      "previous": 0,
+      "author": "Demo researcher",
+      "at": "2026-09-24T12:00:00Z",
+      "reason": "Short sample",
+      "kind": "monitor",
+      "condition": "After 12 months",
+      "idea": null
+    },
+    {
+      "schemaVersion": 1,
+      "hypothesis": "demo_momentum",
+      "runId": "00000000-0000-0000-0000-000000000004",
+      "version": 2,
+      "previous": 1,
+      "author": "Demo researcher",
+      "at": "2026-09-24T12:00:00Z",
+      "reason": "Review complete",
+      "kind": "archive",
+      "condition": null,
+      "idea": null
+    }
   ]
 }

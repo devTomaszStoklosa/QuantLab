@@ -19,6 +19,7 @@ from pydantic import BaseModel
 
 from quantlab.core.universe import Universe
 from quantlab.reporting.results_store import RUN_FILE, SCHEMA_VERSION
+from quantlab.research.decisions import history
 from quantlab.research.documentation import Documentation, closure_problem, log_entries
 from quantlab.research.ticker_review import validate_review
 from quantlab.research.trials import Trial, registered_trials, trials_on_same_data
@@ -49,6 +50,7 @@ class StoredRun:
     schema_version: int
     trials: list[str] | None  # None in a schema that did not store them
     gate: str | None = None
+    run_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -100,7 +102,11 @@ def _stored_run(store: Path, hypothesis: str) -> StoredRun | None:
     if not path.exists():
         return None
     columns = pq.read_schema(path).names
-    wanted = [name for name in ("schema_version", "trials", "in_sample_passed") if name in columns]
+    wanted = [
+        name
+        for name in ("schema_version", "trials", "in_sample_passed", "run_id")
+        if name in columns
+    ]
     rows = pq.read_table(path, columns=wanted).to_pylist()
     if len(rows) != 1:
         return None
@@ -108,7 +114,10 @@ def _stored_run(store: Path, hypothesis: str) -> StoredRun | None:
     if "in_sample_passed" in wanted:
         gate = {True: "passed", False: "failed", None: "unknown"}[rows[0]["in_sample_passed"]]
     return StoredRun(
-        gate=gate, schema_version=rows[0]["schema_version"], trials=rows[0].get("trials")
+        gate=gate,
+        run_id=rows[0].get("run_id"),
+        schema_version=rows[0]["schema_version"],
+        trials=rows[0].get("trials"),
     )
 
 
@@ -141,6 +150,10 @@ def read_state(
             if h.record
             else f"waits for holdout:{h.hypothesis}"
         )
+        if problem == "missing Co dalej" and h.stored:
+            decisions = history(store, h.hypothesis)
+            if decisions and decisions[-1].runId == h.stored.run_id:
+                problem = None
         documentation[h.hypothesis] = Documentation(len(sections), problem)
     return RepositoryState(hypotheses=states, documentation=documentation, dotnet=dotnet)
 
