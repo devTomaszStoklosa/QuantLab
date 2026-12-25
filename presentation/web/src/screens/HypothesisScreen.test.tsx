@@ -231,3 +231,13 @@ describe('HypothesisScreen', () => {
     expect(await screen.findByText("Unknown hypothesis 'momentum_v1'")).toBeInTheDocument();
   });
 });
+
+it('separates exploratory benchmarks by partition', async () => {
+  renderWith('demo_momentum');
+  for (const name of ['Training benchmarks', 'Opened holdout benchmarks']) {
+    const table = await screen.findByRole('table', { name });
+    expect(table).toHaveTextContent('buy-hold-v1');
+    expect(table).toHaveTextContent('equal-daily-v1');
+    expect(table).toHaveTextContent('10 bps');
+  }
+});

@@ -1,3 +1,4 @@
+import { benchmarkText } from './benchmarks';
 import { api, type ComparisonRow, type EquityPoint, type Partition } from '../api';
 import { Disclaimer, ErrorNotice, Loading, PageHead, SyntheticNotice } from '../components';
 import { QF } from '../design-system';
@@ -7,7 +8,7 @@ import { href } from '../route';
 
 const headers = ['Partition', 'Hypothesis', 'Status', 'Net CAGR', 'Sharpe', 'Max drawdown',
   'Volatility', 'Costs', 'p-value', 'Start', 'End', 'Currency', 'Returns', 'Benchmark',
-  'Calendar', 'Periods/year', 'Cost model', 'Warnings'];
+  'Calendar', 'Periods/year', 'Cost model', 'Exploratory benchmarks (annualized)', 'Warnings'];
 
 function cells(label: string, id: string, p: Partition) {
   const warnings = Object.entries(p.pairs).filter(([, pair]) => !pair.compatible)
@@ -17,7 +18,7 @@ function cells(label: string, id: string, p: Partition) {
   return [label, id, p.status, percent(p.cagr ?? null), ratio(p.sharpe ?? null),
     percent(p.maxDrawdown ?? null), percent(p.volatility ?? null), cost(p.costs ?? null),
     probability(p.pValue ?? null), p.start, p.end, p.currency, p.returns, p.benchmark,
-    p.calendar, p.annualization, p.costModel, warnings.join(' · ') || null].map(v => String(v ?? '—'));
+    p.calendar, p.annualization, p.costModel, benchmarkText(p.benchmarks), warnings.join(' · ') || null].map(v => String(v ?? '—'));
 }
 
 function Section({ title, rows }: { title: string; rows: string[][] }) {
@@ -32,7 +33,7 @@ function Section({ title, rows }: { title: string; rows: string[][] }) {
         <table className="qf-table" aria-label={title}>
           <thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead>
           <tbody>{rows.map(row => <tr key={row[1]}>{row.map((v,i) =>
-            <td key={headers[i]} className={i >= 3 && i <= 8 ? 'is-num' : 'ql-nowrap'}>{v}</td>)}</tr>)}</tbody>
+            <td key={headers[i]} style={headers[i].startsWith('Exploratory') ? { whiteSpace: 'normal', minWidth: '26rem' } : undefined} className={i >= 3 && i <= 8 ? 'is-num' : 'ql-nowrap'}>{v}</td>)}</tr>)}</tbody>
         </table>
       </div>
     </>}

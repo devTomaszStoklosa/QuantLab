@@ -31,7 +31,7 @@ from quantlab.risk.regime import VOLATILITY_REGIMES
 from quantlab.validation.cpcv import CPCV_GATE_RULE
 from quantlab.validation.holdout import HoldoutRecord, holdout_passed, read_holdout_record
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 REGISTRY_FILE = "hypotheses.parquet"
 RUN_FILE = "run.parquet"
 

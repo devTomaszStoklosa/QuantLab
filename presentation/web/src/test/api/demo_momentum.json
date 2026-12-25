@@ -31,14 +31,44 @@
     "status": "rejected",
     "hasRun": true,
     "holdout": {
+      "benchmarks": [
+        {
+          "definition": "buy-hold-v1 (btc-usdt)",
+          "feeBps": 0,
+          "expected": 181,
+          "exploratory": true,
+          "covered": 181,
+          "start": "2023-01-01",
+          "end": "2023-06-30",
+          "active": 3.2636758415585305,
+          "trackingError": 1.2292553936293587,
+          "informationRatio": 2.6550022545946086,
+          "beta": -0.628304566310774,
+          "alpha": -0.346058563887711
+        },
+        {
+          "definition": "equal-daily-v1 (btc-usdt, eth-usdt)",
+          "feeBps": 10,
+          "expected": 181,
+          "exploratory": true,
+          "covered": 181,
+          "start": "2023-01-01",
+          "end": "2023-06-30",
+          "active": 3.3185066710388025,
+          "trackingError": 1.3096577286341564,
+          "informationRatio": 2.533873239155147,
+          "beta": -0.5706105535136639,
+          "alpha": -0.24944566976360666
+        }
+      ],
       "openedAt": "2026-09-24T12:00:00\u002B00:00",
       "openedAtCommit": "5e7f1c0de0000000000000000000000000000000",
       "costModel": "realistic-10bps-k0.05-vol30d",
-      "cagr": 1.2362168919693421,
-      "sharpe": 1.5042683062033748,
-      "sortino": 2.25568878102534,
-      "calmar": 3.9166649833314797,
-      "maxDrawdown": -0.31562998041201556,
+      "cagr": 1.2362168919693413,
+      "sharpe": 1.504268306203374,
+      "sortino": 2.2556887810253388,
+      "calmar": 3.9166649833314793,
+      "maxDrawdown": -0.31562998041201534,
       "pValue": 0.5469061876247505,
       "verdict": "inconclusive"
     },
@@ -168,6 +198,36 @@
     "dataSource": "synthetic"
   },
   "run": {
+    "benchmarks": [
+      {
+        "definition": "buy-hold-v1 (btc-usdt)",
+        "feeBps": 0,
+        "expected": 1096,
+        "exploratory": true,
+        "covered": 1096,
+        "start": "2020-01-01",
+        "end": "2022-12-31",
+        "active": -1.0602269761079586,
+        "trackingError": 0.8967691919490385,
+        "informationRatio": -1.1822740852678724,
+        "beta": 0.20795492756788894,
+        "alpha": -0.615522754741544
+      },
+      {
+        "definition": "equal-daily-v1 (btc-usdt, eth-usdt)",
+        "feeBps": 10,
+        "expected": 1096,
+        "exploratory": true,
+        "covered": 1096,
+        "start": "2020-01-01",
+        "end": "2022-12-31",
+        "active": -1.1695298596893402,
+        "trackingError": 0.948041340991028,
+        "informationRatio": -1.2336274897746344,
+        "beta": 0.18446969226407417,
+        "alpha": -0.6224997268803864
+      }
+    ],
     "runId": "00000000-0000-0000-0000-000000000004",
     "strategy": "time_series_momentum",
     "strategyParams": {
@@ -184,7 +244,7 @@
     "dataSource": "synthetic",
     "costSensitivity": {
       "verdict": "cost-dependent",
-      "sharpeDifference": 0.1356842099276938,
+      "sharpeDifference": 0.1356842099276936,
       "cagrSignFlip": false
     },
     "walkForward": {
@@ -207,8 +267,8 @@
       "alpha": 0.1,
       "activeDays": 1095,
       "lowConfidence": false,
-      "actual": -0.4828601901539673,
-      "nullMean": 0.19922695011392588,
+      "actual": -0.4828601901539677,
+      "nullMean": 0.19922695011392585,
       "nullStd": 0.5589208577375864,
       "percentile": 0.102,
       "pValue": 0.8982035928143712,
@@ -232,7 +292,7 @@
     "contrast": {
       "hypothesis": "demo_pairs",
       "costModel": "realistic-10bps-k0.05-vol30d",
-      "correlation": -0.4372355560871849
+      "correlation": -0.43723555608718506
     },
     "regimeMethod": "Re\u017Cim rynku: tercyl zmienno\u015Bci btc-usdt z 30 sesji wzgl\u0119dem jej warto\u015Bci z ostatnich 365 sesji, na sesj\u0119 przed ka\u017Cdym zwrotem.",
     "trades": {

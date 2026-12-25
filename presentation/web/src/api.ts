@@ -12,6 +12,7 @@ export interface StoreHealth {
 }
 
 export interface HoldoutRecord {
+  benchmarks?: Benchmark[] | null;
   openedAt: string;
   openedAtCommit: string;
   costModel: string;
@@ -58,6 +59,7 @@ export interface HypothesisSummary {
 }
 
 export interface RunSummary {
+  benchmarks?: Benchmark[] | null;
   runId: string;
   strategy: string;
   strategyParams: Record<string, unknown>;
@@ -372,6 +374,7 @@ interface Overview {
 }
 
 export interface Partition {
+  benchmarks?: Benchmark[] | null;
   status: string;
   source?: string;
   start?: string;
@@ -396,4 +399,19 @@ export interface ComparisonRow {
   training: Partition;
   holdout: Partition | null;
   series?: EquityPoint[];
+}
+
+export interface Benchmark {
+  definition?: string;
+  feeBps?: number;
+  start?: string | null;
+  end?: string | null;
+  covered?: number;
+  expected?: number;
+  reason?: string;
+  active?: number;
+  trackingError?: number;
+  informationRatio?: number | null;
+  alpha?: number | null;
+  beta?: number | null;
 }
