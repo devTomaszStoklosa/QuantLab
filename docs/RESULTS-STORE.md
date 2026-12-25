@@ -38,7 +38,7 @@ Tabele `selection`, `cpcv_paths` i `cpcv_choices` są puste dla hipotez bez siat
 
 ## Wersja schematu
 
-`SCHEMA_VERSION` (obecnie 4) jest zapisana w kolumnie `schema_version` rejestru i `run.parquet`. Zmiana nazwy lub typu kolumny podnosi wersję; API zgłasza niezgodny magazyn w `GET /api/health` (`compatible`) i odmawia odczytu. Dodanie tabeli, którą czytelnicy traktują jako opcjonalną (jak `narrative`), wersji nie podnosi. Przebieg zapisany w starszym schemacie nie liczy się jako wykonany w `quantlab plan`.
+`SCHEMA_VERSION` (obecnie 5) jest zapisana w kolumnie `schema_version` rejestru i `run.parquet`. Zmiana nazwy lub typu kolumny podnosi wersję; API zgłasza niezgodny magazyn w `GET /api/health` (`compatible`) i odmawia odczytu. Dodanie tabeli, którą czytelnicy traktują jako opcjonalną (jak `narrative`), wersji nie podnosi. Przebieg zapisany w starszym schemacie nie liczy się jako wykonany w `quantlab plan`.
 
 ## `hypotheses.parquet` (rejestr)
 
@@ -126,3 +126,9 @@ Po migracji z v3 odśwież rejestr przez `uv run quantlab registry`. Do prezenta
 Opcjonalny plik `decisions/<hipoteza>.json` ma własny schemat v1. Schemat Parquet pozostaje w wersji 4. Pole `decisions` odpowiedzi GET /api/hypotheses/{id} zawiera tę samą tablicę lub [] dla badań bez wpisu. Ostatni element jest bieżącą decyzją.
 
 Każdy wpis zawiera schemaVersion (1), hypothesis, runId, version (od 1), previous (version − 1), author, at (ISO 8601 UTC), reason, kind oraz condition i idea (tekst lub null). Kolejność określa version, także przy identycznym czasie. Wersje są liczone osobno dla każdej hipotezy. Przy tworzeniu kopii zapasowej zachowaj katalog decisions, ponieważ rejestr nie odtwarza ręcznych wpisów.
+
+## Benchmarki ekonomiczne (q20, schemat 5)
+
+Pole JSON `comparison.benchmarks` przebiegu trafia do `training.benchmarks` w porównaniu rejestru. Nowe otwarcia przekazują analogiczną listę do `holdout.benchmarks`. W API szczegółów są to `run.benchmarks` i `hypothesis.holdout.benchmarks`. Stare otwarcia bez listy dają null. Pole `benchmark` z q18 nadal określa bazę gotówkową.
+
+Wpis zawiera definition z wersją i instrumentami, feeBps, exploratory, start, end, covered, expected i [miary](specs/q20-benchmarks/02-spec.md) active, trackingError, informationRatio, alpha, beta. Przy braku danych reason zastępuje miary, a nieustalone pola są pomijane. Do migracji odtwórz treningi i rejestr. Nie otwieraj ponownie holdoutów.

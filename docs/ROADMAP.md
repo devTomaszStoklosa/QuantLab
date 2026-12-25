@@ -232,3 +232,7 @@ Orientacyjny czas, solo po godzinach: `lab-foundation` 1–2 tygodnie, `q1-momen
 ### [q19-decisions](specs/q19-decisions/01-story.md) (#194)
 
 Historia decyzji badacza uzupełnia „Co dalej” z q15. CLI zapisuje wersje, ekran hipotezy pokazuje autora, powód i warunki ponownej oceny.
+
+### [q20-benchmarks](specs/q20-benchmarks/01-story.md) (#195)
+
+Wersjonowane buy-and-hold i koszyk BTC/ETH, metryki względne oraz pokrycie sesji w szczegółach badania i porównaniu q18.

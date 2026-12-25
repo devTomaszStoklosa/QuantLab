@@ -1,191 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-09-24T12:00:00+00:00",
-  "registryHash": "8ceb97cf5a9aabe89d6ff7d8a43ab6edf8a424ee6964b2bc859c75cb9bdfdcbb",
+  "registryHash": "462acc614409197fb918d3194f6f5a42b043019cdb98e8cfdc180a4064c82340",
   "source": "synthetic",
   "synthetic": true,
   "total": 6,
-  "items": [
-    {
-      "id": "demo_momentum",
-      "market": "mvp-crypto",
-      "strategy": "time_series_momentum",
-      "stage": "commit",
-      "verdict": "rejected",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "commit",
-          "state": "pending",
-          "title": "Commit the opening record of demo_momentum",
-          "reason": "Opening record is not committed",
-          "step": "commit"
-        },
-        {
-          "code": "missing_conclusion",
-          "state": "pending",
-          "title": "Research-log entry for demo_momentum",
-          "reason": "missing research-log entry",
-          "step": "log"
-        }
-      ]
-    },
-    {
-      "id": "demo_reversal",
-      "market": "mvp-crypto",
-      "strategy": "short_term_reversal",
-      "stage": "train",
-      "verdict": "proposed",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "missing_training",
-          "state": "pending",
-          "title": "Training run of demo_reversal",
-          "reason": "no run in the results store",
-          "step": "train"
-        },
-        {
-          "code": "holdout",
-          "state": "blocked",
-          "title": "Open the holdout of demo_reversal",
-          "reason": "waits for train:demo_reversal",
-          "step": "holdout"
-        },
-        {
-          "code": "commit",
-          "state": "blocked",
-          "title": "Commit the opening record of demo_reversal",
-          "reason": "waits for holdout:demo_reversal",
-          "step": "commit"
-        },
-        {
-          "code": "log",
-          "state": "blocked",
-          "title": "Research-log entry for demo_reversal",
-          "reason": "waits for holdout:demo_reversal",
-          "step": "log"
-        }
-      ]
-    },
-    {
-      "id": "demo_pairs",
-      "market": "mvp-crypto",
-      "strategy": "pairs_spread",
-      "stage": "holdout",
-      "verdict": "testing",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "holdout",
-          "state": "pending",
-          "title": "Open the holdout of demo_pairs",
-          "reason": "once only, after reviewing the training results",
-          "step": "holdout"
-        },
-        {
-          "code": "commit",
-          "state": "blocked",
-          "title": "Commit the opening record of demo_pairs",
-          "reason": "waits for holdout:demo_pairs",
-          "step": "commit"
-        },
-        {
-          "code": "log",
-          "state": "blocked",
-          "title": "Research-log entry for demo_pairs",
-          "reason": "waits for holdout:demo_pairs",
-          "step": "log"
-        }
-      ]
-    },
-    {
-      "id": "demo_xsmom",
-      "market": "demo-equities",
-      "strategy": "cross_sectional_momentum",
-      "stage": "holdout",
-      "verdict": "testing",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "holdout",
-          "state": "pending",
-          "title": "Open the holdout of demo_xsmom",
-          "reason": "once only, after reviewing the training results",
-          "step": "holdout"
-        },
-        {
-          "code": "commit",
-          "state": "blocked",
-          "title": "Commit the opening record of demo_xsmom",
-          "reason": "waits for holdout:demo_xsmom",
-          "step": "commit"
-        },
-        {
-          "code": "log",
-          "state": "blocked",
-          "title": "Research-log entry for demo_xsmom",
-          "reason": "waits for holdout:demo_xsmom",
-          "step": "log"
-        }
-      ]
-    },
-    {
-      "id": "demo_select",
-      "market": "mvp-crypto",
-      "strategy": "time_series_momentum_selected",
-      "stage": "commit",
-      "verdict": "rejected",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "commit",
-          "state": "pending",
-          "title": "Commit the opening record of demo_select",
-          "reason": "Opening record is not committed",
-          "step": "commit"
-        },
-        {
-          "code": "missing_conclusion",
-          "state": "pending",
-          "title": "Research-log entry for demo_select",
-          "reason": "missing research-log entry",
-          "step": "log"
-        }
-      ]
-    },
-    {
-      "id": "demo_portfolio",
-      "market": "mvp-crypto",
-      "strategy": "strategy_portfolio",
-      "stage": "holdout",
-      "verdict": "testing",
-      "data": "ready",
-      "actions": [
-        {
-          "code": "holdout",
-          "state": "blocked",
-          "title": "Open the holdout of demo_portfolio",
-          "reason": "its holdout overlaps the unopened holdouts of demo_reversal, demo_pairs",
-          "step": "holdout"
-        },
-        {
-          "code": "commit",
-          "state": "blocked",
-          "title": "Commit the opening record of demo_portfolio",
-          "reason": "waits for holdout:demo_portfolio",
-          "step": "commit"
-        },
-        {
-          "code": "log",
-          "state": "blocked",
-          "title": "Research-log entry for demo_portfolio",
-          "reason": "waits for holdout:demo_portfolio",
-          "step": "log"
-        }
-      ]
-    }
-  ],
   "summaries": [
     {
       "market": "",
@@ -421,5 +240,186 @@
       }
     }
   ],
-  "dataVersion": "13bee895dac3ad1bfb8e4e8f2085fc3ee4da646b59a195115673529b43e26dd3"
+  "items": [
+    {
+      "id": "demo_momentum",
+      "market": "mvp-crypto",
+      "strategy": "time_series_momentum",
+      "stage": "commit",
+      "verdict": "rejected",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "commit",
+          "state": "pending",
+          "title": "Commit the opening record of demo_momentum",
+          "reason": "Opening record is not committed",
+          "step": "commit"
+        },
+        {
+          "code": "missing_conclusion",
+          "state": "pending",
+          "title": "Research-log entry for demo_momentum",
+          "reason": "missing research-log entry",
+          "step": "log"
+        }
+      ]
+    },
+    {
+      "id": "demo_reversal",
+      "market": "mvp-crypto",
+      "strategy": "short_term_reversal",
+      "stage": "train",
+      "verdict": "proposed",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "missing_training",
+          "state": "pending",
+          "title": "Training run of demo_reversal",
+          "reason": "no run in the results store",
+          "step": "train"
+        },
+        {
+          "code": "holdout",
+          "state": "blocked",
+          "title": "Open the holdout of demo_reversal",
+          "reason": "waits for train:demo_reversal",
+          "step": "holdout"
+        },
+        {
+          "code": "commit",
+          "state": "blocked",
+          "title": "Commit the opening record of demo_reversal",
+          "reason": "waits for holdout:demo_reversal",
+          "step": "commit"
+        },
+        {
+          "code": "log",
+          "state": "blocked",
+          "title": "Research-log entry for demo_reversal",
+          "reason": "waits for holdout:demo_reversal",
+          "step": "log"
+        }
+      ]
+    },
+    {
+      "id": "demo_pairs",
+      "market": "mvp-crypto",
+      "strategy": "pairs_spread",
+      "stage": "holdout",
+      "verdict": "testing",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "holdout",
+          "state": "pending",
+          "title": "Open the holdout of demo_pairs",
+          "reason": "once only, after reviewing the training results",
+          "step": "holdout"
+        },
+        {
+          "code": "commit",
+          "state": "blocked",
+          "title": "Commit the opening record of demo_pairs",
+          "reason": "waits for holdout:demo_pairs",
+          "step": "commit"
+        },
+        {
+          "code": "log",
+          "state": "blocked",
+          "title": "Research-log entry for demo_pairs",
+          "reason": "waits for holdout:demo_pairs",
+          "step": "log"
+        }
+      ]
+    },
+    {
+      "id": "demo_xsmom",
+      "market": "demo-equities",
+      "strategy": "cross_sectional_momentum",
+      "stage": "holdout",
+      "verdict": "testing",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "holdout",
+          "state": "pending",
+          "title": "Open the holdout of demo_xsmom",
+          "reason": "once only, after reviewing the training results",
+          "step": "holdout"
+        },
+        {
+          "code": "commit",
+          "state": "blocked",
+          "title": "Commit the opening record of demo_xsmom",
+          "reason": "waits for holdout:demo_xsmom",
+          "step": "commit"
+        },
+        {
+          "code": "log",
+          "state": "blocked",
+          "title": "Research-log entry for demo_xsmom",
+          "reason": "waits for holdout:demo_xsmom",
+          "step": "log"
+        }
+      ]
+    },
+    {
+      "id": "demo_select",
+      "market": "mvp-crypto",
+      "strategy": "time_series_momentum_selected",
+      "stage": "commit",
+      "verdict": "rejected",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "commit",
+          "state": "pending",
+          "title": "Commit the opening record of demo_select",
+          "reason": "Opening record is not committed",
+          "step": "commit"
+        },
+        {
+          "code": "missing_conclusion",
+          "state": "pending",
+          "title": "Research-log entry for demo_select",
+          "reason": "missing research-log entry",
+          "step": "log"
+        }
+      ]
+    },
+    {
+      "id": "demo_portfolio",
+      "market": "mvp-crypto",
+      "strategy": "strategy_portfolio",
+      "stage": "holdout",
+      "verdict": "testing",
+      "data": "ready",
+      "actions": [
+        {
+          "code": "holdout",
+          "state": "blocked",
+          "title": "Open the holdout of demo_portfolio",
+          "reason": "its holdout overlaps the unopened holdouts of demo_reversal, demo_pairs",
+          "step": "holdout"
+        },
+        {
+          "code": "commit",
+          "state": "blocked",
+          "title": "Commit the opening record of demo_portfolio",
+          "reason": "waits for holdout:demo_portfolio",
+          "step": "commit"
+        },
+        {
+          "code": "log",
+          "state": "blocked",
+          "title": "Research-log entry for demo_portfolio",
+          "reason": "waits for holdout:demo_portfolio",
+          "step": "log"
+        }
+      ]
+    }
+  ],
+  "dataVersion": "9ca1a03436d3b018fe9f877c82315ee9e80f3d71c80c2ad83e00fb2f23e7af9a"
 }

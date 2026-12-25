@@ -24,6 +24,8 @@ public class ComparisonTests
         Assert.Equal(ids.Split(','), rows.Select(r => r!["id"]!.GetValue<string>()));
         Assert.Null(rows[0]!["holdout"]);
         Assert.NotNull(rows[1]!["holdout"]);
+        Assert.Equal(2, rows[1]!["training"]!["benchmarks"]!.AsArray().Count);
+        Assert.NotNull(rows[1]!["holdout"]!["benchmarks"]![0]!["trackingError"]);
         Assert.Null(rows[1]!["holdout"]!["pairs"]!["demo_pairs"]);
         if (rows.Count == 2)
             Assert.NotEmpty(rows[0]!["series"]!.AsArray());

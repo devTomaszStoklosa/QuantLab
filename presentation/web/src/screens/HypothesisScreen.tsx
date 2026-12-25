@@ -1,7 +1,8 @@
+import type { Benchmark } from '../api';
 import { api, type HypothesisDetail } from '../api';
 import { Command, Disclaimer, ErrorNotice, Loading, PageHead, SyntheticNotice } from '../components';
 import { QF } from '../design-system';
-import { isSynthetic, range, sha } from '../format';
+import { isSynthetic, percent, range, ratio, sha } from '../format';
 import { useResource } from '../resource';
 import { href } from '../route';
 import {
@@ -90,6 +91,10 @@ export function HypothesisScreen({ id }: { id: string }) {
         <QF.StageRail stages={stages(detail.data)} />
       </QF.Panel>
       <VerdictBanner {...detail.data} />
+      <QF.Panel title="Exploratory benchmarks (annualized)">
+        {run ? <BenchmarkTable label="Training" rows={run.benchmarks} /> : <p>No stored run</p>}
+        {h.holdout && <BenchmarkTable label="Opened holdout" rows={h.holdout.benchmarks} />}
+      </QF.Panel>
       <QF.Panel title="Research decision">
         {detail.data.decisions.length === 0 ? <p>No decision recorded.</p> : (
           <ol className="qf-stack">
@@ -128,4 +133,25 @@ export function HypothesisScreen({ id }: { id: string }) {
       <Disclaimer />
     </>
   );
+}
+
+function BenchmarkTable({ label, rows }: { label: string; rows?: Benchmark[] | null }) {
+  if (!rows?.length) return <p>{label} · No benchmark saved for this partition</p>;
+  return <div className="qf-table-wrap">
+    <table className="qf-table" aria-label={label + ' benchmarks'}>
+      <caption>{label}</caption>
+      <thead><tr>{['Benchmark', 'Fee', 'Sessions', 'Active', 'Tracking error', 'IR', 'Alpha', 'Beta']
+        .map(header => <th key={header}>{header}</th>)}</tr></thead>
+      <tbody>{rows.map(b => <tr key={b.definition ?? b.reason}>
+        <th scope="row">{b.definition ?? 'Unavailable'}</th>
+        <td>{b.feeBps == null ? '—' : b.feeBps + ' bps'}</td>
+        <td>{b.covered == null ? '—' : <>{b.covered}/{b.expected}<br />{b.start} – {b.end}</>}</td>
+        {b.reason ? <td colSpan={5}>{b.reason}</td> : <>
+          <td>{percent(b.active ?? null)}</td><td>{percent(b.trackingError ?? null)}</td>
+          <td>{ratio(b.informationRatio ?? null)}</td><td>{percent(b.alpha ?? null)}</td>
+          <td>{ratio(b.beta ?? null)}</td>
+        </>}
+      </tr>)}</tbody>
+    </table>
+  </div>;
 }

@@ -29,6 +29,7 @@ internal static class Rows
         HasRun: row.Flag("has_run"),
         Holdout: row.OptionalText("holdout_verdict") is { } verdict
             ? new HoldoutRecord(
+                Benchmarks: Json(row.Text("comparison")).GetProperty("holdout").TryGetProperty("benchmarks", out var holdout) ? holdout : null,
                 OpenedAt: row.Instant("holdout_opened_at_us"),
                 OpenedAtCommit: row.Text("holdout_opened_at_commit"),
                 CostModel: row.Text("holdout_cost_model"),
@@ -46,6 +47,7 @@ internal static class Rows
 
     public static RunSummary Run(DbDataReader row) => new(
         RunId: row.Text("run_id"),
+        Benchmarks: Json(row.Text("comparison")).TryGetProperty("benchmarks", out var training) ? training : null,
         Strategy: row.Text("strategy"),
         StrategyParams: Json(row.Text("strategy_params")),
         Universe: row.Text("universe"),

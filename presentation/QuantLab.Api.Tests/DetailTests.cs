@@ -15,6 +15,7 @@ public class DetailTests
 
         var stored = Fixture.Query($"SELECT * FROM {Table("demo_momentum", "run")}").Single();
         var run = detail.GetProperty("run");
+        Assert.Equal(2, run.GetProperty("benchmarks").GetArrayLength());
         Assert.Equal(stored["run_id"], run.GetProperty("runId").GetString());
         Assert.Equal("synthetic", run.GetProperty("dataSource").GetString());
         Assert.Equal(stored["walk_forward_passed"], (object?)run.GetProperty("walkForward").GetProperty("passed").GetBoolean());

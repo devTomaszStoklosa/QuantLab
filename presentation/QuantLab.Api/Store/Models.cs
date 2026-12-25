@@ -8,6 +8,7 @@ namespace QuantLab.Api.Store;
 public sealed record StoreHealth(string ResultsPath, bool Exists, long? SchemaVersion, bool Compatible);
 
 public sealed record HoldoutRecord(
+    JsonElement? Benchmarks,
     DateTimeOffset OpenedAt,
     string OpenedAtCommit,
     string CostModel,
@@ -101,6 +102,7 @@ public sealed record ContrastSummary(string Hypothesis, string CostModel, double
 public sealed record TradeCounts(long Total, long OpenAtEnd, long Winning);
 
 public sealed record RunSummary(
+    JsonElement? Benchmarks,
     string RunId,
     string Strategy,
     JsonElement StrategyParams,

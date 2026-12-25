@@ -162,6 +162,36 @@
     "dataSource": "synthetic"
   },
   "run": {
+    "benchmarks": [
+      {
+        "definition": "buy-hold-v1 (btc-usdt)",
+        "feeBps": 0,
+        "expected": 1096,
+        "exploratory": true,
+        "covered": 1096,
+        "start": "2020-01-01",
+        "end": "2022-12-31",
+        "active": -0.4898989407820952,
+        "trackingError": 0.6860377414554241,
+        "informationRatio": -0.7140991102658262,
+        "beta": 0.00038615770051917726,
+        "alpha": 0.07134752217722456
+      },
+      {
+        "definition": "equal-daily-v1 (btc-usdt, eth-usdt)",
+        "feeBps": 10,
+        "expected": 1096,
+        "exploratory": true,
+        "covered": 1096,
+        "start": "2020-01-01",
+        "end": "2022-12-31",
+        "active": -0.5992018243634768,
+        "trackingError": 0.7632485580901254,
+        "informationRatio": -0.7850677449857983,
+        "beta": 0.0031703630960086622,
+        "alpha": 0.06943776326551189
+      }
+    ],
     "runId": "00000000-0000-0000-0000-000000000008",
     "strategy": "pairs_spread",
     "strategyParams": {
@@ -183,7 +213,7 @@
     "dataSource": "synthetic",
     "costSensitivity": {
       "verdict": "robust",
-      "sharpeDifference": 0.08783019498587674,
+      "sharpeDifference": 0.08783019498587463,
       "cagrSignFlip": false
     },
     "walkForward": {
@@ -206,8 +236,8 @@
       "alpha": 0.1,
       "activeDays": 59,
       "lowConfidence": true,
-      "actual": 1.1119515509384768,
-      "nullMean": 0.005168866496285515,
+      "actual": 1.1119515509384779,
+      "nullMean": 0.005168866496285444,
       "nullStd": 0.5828681745274623,
       "percentile": 0.974,
       "pValue": 0.027944111776447105,
@@ -223,10 +253,10 @@
       ],
       "configurations": 7,
       "returnsCount": 534,
-      "sharpeAnnualized": 1.4070927480216526,
-      "psr": 0.960903513140765,
+      "sharpeAnnualized": 1.4070927480216517,
+      "psr": 0.9609035131407649,
       "dsrThreshold": 1.14759504091032,
-      "dsr": 0.6273395348070218
+      "dsr": 0.6273395348070213
     },
     "contrast": null,
     "regimeMethod": "Re\u017Cim rynku: tercyl zmienno\u015Bci btc-usdt z 30 sesji wzgl\u0119dem jej warto\u015Bci z ostatnich 365 sesji, na sesj\u0119 przed ka\u017Cdym zwrotem.",
