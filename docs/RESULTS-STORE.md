@@ -120,3 +120,9 @@ Kolumna `comparison` (UTF-8, JSON) w `run.parquet` zawiera kalendarz, walutę kw
 W `hypotheses.parquet` kolumna `comparison` zawiera obiekty `training` i `holdout` (null do otwarcia). Poza kontekstem zawierają daty, model kosztów, status, miary i mapę `pairs` z polami `compatible` i `warnings`. Python wymaga zgodności dat, sesji, kalendarza, waluty, zwrotu, benchmarku, annualizacji i modelu kosztów. Nowe zapisy otwarcia zachowują kontekst bez krzywej. Braki w starych zapisach pozostają brakami.
 
 Po migracji z v3 odśwież rejestr przez `uv run quantlab registry`. Do prezentacji treningu potrzebny jest przebieg zapisany przez `uv run quantlab run <id>` w v4. Nie powtarzaj otwarć. W repozytorium pozostają tylko syntetyczne magazyny demo (ADR-0010).
+
+## Historia decyzji (q19)
+
+Opcjonalny plik `decisions/<hipoteza>.json` ma własny schemat v1. Schemat Parquet pozostaje w wersji 4. Pole `decisions` odpowiedzi GET /api/hypotheses/{id} zawiera tę samą tablicę lub [] dla badań bez wpisu. Ostatni element jest bieżącą decyzją.
+
+Każdy wpis zawiera schemaVersion (1), hypothesis, runId, version (od 1), previous (version − 1), author, at (ISO 8601 UTC), reason, kind oraz condition i idea (tekst lub null). Kolejność określa version, także przy identycznym czasie. Wersje są liczone osobno dla każdej hipotezy. Przy tworzeniu kopii zapasowej zachowaj katalog decisions, ponieważ rejestr nie odtwarza ręcznych wpisów.

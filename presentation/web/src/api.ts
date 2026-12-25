@@ -210,7 +210,22 @@ export interface NarrativeParagraph {
   text: string;
 }
 
+export interface ResearchDecision {
+  schemaVersion: number;
+  hypothesis: string;
+  runId: string;
+  version: number;
+  previous: number;
+  author: string;
+  at: string;
+  reason: string;
+  kind: string;
+  condition: string | null;
+  idea: string | null;
+}
+
 export interface HypothesisDetail {
+  decisions: ResearchDecision[];
   hypothesis: HypothesisSummary;
   run: RunSummary | null;
   metrics: CostModelMetrics[];

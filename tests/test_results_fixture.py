@@ -342,6 +342,16 @@ def generate(directory: Path, monkeypatch) -> Path:
         result = runner.invoke(cli.app, command)
         expected = 1 if command == ["open-holdout", "demo_portfolio"] else 0
         assert result.exit_code == expected, result.output
+    run = store / "demo_momentum" / "run.parquet"
+    args = ["--run-id", pq.read_table(run)["run_id"][0].as_py(), "--author", "Demo researcher"]
+    before = {p: p.read_bytes() for p in [*store.rglob("*.parquet"), *repo.glob("*.opened.json")]}
+    for command in (
+        ["monitor", "--reason", "Short sample", "--condition", "After 12 months"],
+        ["archive", "--previous", "1", "--reason", "Review complete"],
+    ):
+        result = runner.invoke(cli.app, ["decide", "demo_momentum", *command, *args])
+        assert result.exit_code == 0, result.output
+    assert all(p.read_bytes() == data for p, data in before.items())
     return store
 
 
@@ -379,6 +389,10 @@ def test_the_committed_synthetic_store_is_what_the_pipeline_writes(tmp_path, mon
         assert snapshot.pop("dataVersion")
         return snapshot
 
+    decisions = Path("decisions/demo_momentum.json")
+    assert json.loads((FIXTURE / decisions).read_bytes()) == json.loads(
+        (generated / decisions).read_bytes()
+    )
     assert overview(FIXTURE) == overview(generated)
 
     assert _files(FIXTURE) == _files(generated), (

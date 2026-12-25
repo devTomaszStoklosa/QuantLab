@@ -942,5 +942,6 @@
       "section": "Wniosek",
       "text": "Status ko\u0144cowy: rejected. Wynika z regu\u0142 zapisanych przed wynikami: CPCV (mediana Sharpe \u015Bcie\u017Cek) niezaliczony, holdout inconclusive \u2192 rejected."
     }
-  ]
+  ],
+  "decisions": []
 }

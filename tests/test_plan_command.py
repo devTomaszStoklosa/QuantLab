@@ -267,3 +267,36 @@ Co dalej: Zakończyć badanie.
     done = _steps()[key]
     assert done.state == "done" and done.command is None
     assert _steps()[key] == done
+
+    # Only a decision on this run can complete the next step.
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from quantlab.reporting.results_store import SCHEMA_VERSION
+
+    log.write_text(observations + closure.split("Co dalej:")[0], encoding="utf-8")
+    store = cli._RESULTS_DIR
+    folder = store / "mom_v1"
+    folder.mkdir(parents=True)
+    row = {"hypothesis": ["mom_v1"], "schema_version": [SCHEMA_VERSION]}
+    pq.write_table(pa.table(row | {"has_run": [True]}), store / "hypotheses.parquet")
+    for run_id in ("first", "second"):
+        pq.write_table(pa.table(row | {"run_id": [run_id]}), folder / "run.parquet")
+        assert _steps()[key].state == "pending"
+        if run_id == "first":
+            result = CliRunner().invoke(
+                cli.app,
+                [
+                    "decide",
+                    "mom_v1",
+                    "archive",
+                    "--run-id",
+                    run_id,
+                    "--author",
+                    "Reviewer",
+                    "--reason",
+                    "No evidence",
+                ],
+            )
+            assert result.exit_code == 0, result.output
+            assert _steps()[key].state == "done"

@@ -29,6 +29,20 @@ function renderWith(id: string, routes: Record<string, unknown> = ROUTES) {
 const panel = (title: string | RegExp) => screen.getByRole('heading', { name: title }).closest('section')!;
 
 describe('HypothesisScreen', () => {
+  it('shows the signed history in order and identifies the current decision', async () => {
+    renderWith('demo_momentum');
+    await screen.findByText('Current · archive');
+    const rows = within(panel('Research decision')).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/monitor.*Demo researcher.*Short sample.*After 12 months/);
+    expect(rows[1]).toHaveTextContent(/archive.*Demo researcher.*Review complete/);
+  });
+
+  it('shows an empty history for older studies', async () => {
+    renderWith('demo_reversal');
+    expect(await screen.findByText('No decision recorded.')).toBeInTheDocument();
+  });
+
   it('heads the page with the hypothesis, its status and the commit that froze it', async () => {
     renderWith('demo_momentum');
 

@@ -96,3 +96,13 @@ Użyj pełnego `opened_at_commit` z rekordu, wyniku treningu (`passed`, `failed`
 ## Kody wyjścia i błędy
 
 Błąd domenowy (nieznana hipoteza, brak zamrożenia, niedostępne źródło, wyczerpany limit) kończy się komunikatem `Error: …` i kodem 1. Gdy źródło zawiedzie w trakcie pobierania (np. limit Tiingo), to, co pobrano, zostaje w cache `data/cache/` i następny przebieg wznawia pobieranie.
+
+## decide
+
+ID przebiegu odczytaj z run.parquet (run_id) lub odpowiedzi API (run.runId). Przykład dla syntetycznego magazynu demo z dwiema wersjami decyzji w katalogu results
+
+```bash
+uv run quantlab decide demo_momentum monitor --previous 2 --author "Jan" --reason "Krótka próba" --condition "Po kolejnych 12 miesiącach" --run-id 00000000-0000-0000-0000-000000000004 --check
+```
+
+Usuń --check, aby zapisać decyzję. Pierwszy wpis ma domyślne --previous 0. Dostępne typy to monitor (wymaga --condition), research_further (wymaga --idea z ID innej zarejestrowanej hipotezy), archive, data_review i paper_candidate. Narrate tworzy tylko szkic. Po zmianie odśwież przegląd przez `uv run quantlab registry`.

@@ -127,6 +127,21 @@ public sealed class DuckDbResultsStore(IOptions<ResultsOptions> options, IHostEn
         };
     }
 
+    private ResearchDecision[] Decisions(string name)
+    {
+        var path = Path.Combine(_root, "decisions", $"{name}.json");
+        if (!File.Exists(path)) return [];
+        var entries = JsonSerializer.Deserialize<ResearchDecision[]>(File.ReadAllBytes(path), JsonSerializerOptions.Web)
+            ?? throw new JsonException("Missing decision history");
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var entry = entries[i];
+            if (entry.SchemaVersion != 1 || entry.Hypothesis != name || entry.Previous != i || entry.Version != i + 1)
+                throw new JsonException("Invalid decision history");
+        }
+        return entries;
+    }
+
     public HypothesisDetail? Hypothesis(string hypothesis)
     {
         using var db = Open();
@@ -137,7 +152,7 @@ public sealed class DuckDbResultsStore(IOptions<ResultsOptions> options, IHostEn
         summary = WithRunHeadline(db, summary);
         if (!summary.HasRun)
         {
-            return new HypothesisDetail(summary, null, [], [], [], [], [], [], [], [], [], [], [], []);
+            return new HypothesisDetail(summary, null, [], [], [], [], [], [], [], [], [], [], [], [], Decisions(summary.Hypothesis));
         }
         var runPath = TablePath(summary.Hypothesis, "run");
         EnsureCompatible(db, runPath);
@@ -159,7 +174,8 @@ public sealed class DuckDbResultsStore(IOptions<ResultsOptions> options, IHostEn
                 TablePath(summary.Hypothesis, "trades"),
                 "SELECT DISTINCT instrument_id FROM read_parquet($path) ORDER BY instrument_id",
                 row => row.Text("instrument_id")),
-            OptionalTable(db, summary.Hypothesis, "narrative", "position", Rows.Narrative));
+            OptionalTable(db, summary.Hypothesis, "narrative", "position", Rows.Narrative),
+            Decisions(summary.Hypothesis));
     }
 
     public IReadOnlyList<EquityPoint> Equity(string hypothesis)

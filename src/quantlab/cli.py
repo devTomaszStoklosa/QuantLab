@@ -1758,6 +1758,41 @@ def _holdout_state(row: RegistryRow) -> str:
     return f"opened {row.holdout.opened_at:%Y-%m-%d}: {row.holdout.verdict}"
 
 
+@app.command("decide")
+def decide(
+    hypothesis: str,
+    kind: str,
+    *,
+    run_id: Annotated[str, typer.Option()],
+    author: Annotated[str, typer.Option()],
+    reason: Annotated[str, typer.Option()],
+    previous: int = 0,
+    condition: str | None = None,
+    idea: str | None = None,
+    check: bool = False,
+) -> None:
+    """Validate or append a decision against a stored run. Use --check for validation only."""
+    from quantlab.research.decisions import Decision, append_decision
+
+    try:
+        entry = Decision(
+            hypothesis=hypothesis,
+            kind=kind,
+            runId=run_id,
+            author=author,
+            reason=reason,
+            previous=previous,
+            version=previous + 1,
+            condition=condition,
+            idea=idea,
+            at=datetime.now(tz=UTC),
+        )
+        append_decision(_RESULTS_DIR, entry, check=check)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(entry.model_dump_json())
+
+
 @app.command("registry")
 def registry_command() -> None:
     """Refresh the results store's hypothesis registry from the committed definitions.

@@ -193,7 +193,12 @@ public sealed record HypothesisDetail(
     IReadOnlyList<CpcvPath> CpcvPaths,
     IReadOnlyList<CpcvChoice> CpcvChoices,
     IReadOnlyList<string> TradeInstruments,
-    IReadOnlyList<NarrativeParagraph> Narrative);
+    IReadOnlyList<NarrativeParagraph> Narrative,
+    IReadOnlyList<ResearchDecision> Decisions);
+
+public sealed record ResearchDecision(
+    int SchemaVersion, string Hypothesis, string RunId, int Version, int Previous,
+    string Author, string At, string Reason, string Kind, string? Condition, string? Idea);
 
 public sealed record EquityPoint(DateOnly Ts, double Equity, double Drawdown);
 
