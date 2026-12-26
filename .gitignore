@@ -24,3 +24,6 @@ presentation/web/dist/
 
 # tear-sheets written by quantlab plan --run (q10)
 /reports/
+
+# Local simulation journal and checkpoints (q23)
+/paper/

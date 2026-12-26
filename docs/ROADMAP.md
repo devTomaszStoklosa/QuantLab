@@ -244,3 +244,7 @@ Trzy profile raportu HTML i CSV ze wspólnej migawki, wydruk A4 oraz ograniczony
 ### [q22-navigation](specs/q22-navigation/01-story.md) (#197)
 
 Wspólna nawigacja QuantForge łączy Overview, diagnostykę, dziennik decyzji, rejestr, porównanie i instrukcje raportów lokalnych. Adres zachowuje filtry, wybrane hipotezy i zakładkę. [Przykłady w demo](PRESENTATION.md#nawigacja-q22).
+
+### [q23-paper-trading](specs/q23-paper-trading/01-story.md) (#198)
+
+Gotowy prototyp offline. [Demo](CLI-REFERENCE.md#paper-demo) obserwuje syntetyczne momentum sesja po sesji, wznawia pracę z lokalnego dziennika i porównuje realizacje z q2. [ADR-0011](adr/0011-forward-testing.md) opisuje granice symulacji i [warunki dalszego wdrożenia](specs/q23-paper-trading/03-design.md).

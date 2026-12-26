@@ -9,6 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from functools import partial
+from itertools import islice
 from pathlib import Path
 from typing import Annotated, NamedTuple
 
@@ -16,6 +17,7 @@ import requests
 import typer
 from pydantic import BaseModel
 
+from quantlab import paper
 from quantlab.attribution.trade_ledger import (
     HOLDING_PERIOD_BUCKETS,
     PnlGroup,
@@ -1302,6 +1304,19 @@ def run(
         tear_sheet.write_text(render_html(sheet), encoding="utf-8")
         typer.echo("")
         typer.echo(f"Tear-sheet written to {tear_sheet}")
+
+
+@app.command("paper-demo")
+def paper_demo(
+    sessions: Annotated[int, typer.Option(min=1, max=len(paper.CLOSES))] = len(paper.CLOSES),
+) -> None:
+    """Simulate synthetic sessions offline and resume from the local paper journal."""
+    try:
+        states, corrections = paper.simulate(Path("paper"), islice(paper.demo_bars(), sessions))
+    except ValueError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(paper.report(states, corrections))
 
 
 @app.command("compare-engines")
