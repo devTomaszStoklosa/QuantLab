@@ -1,0 +1,20 @@
+{
+  "hypothesis": "demo_momentum",
+  "author": "anna",
+  "reviewer": "jan",
+  "events": [
+    {"actor": "anna", "action": "draft", "version": 1, "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"actor": "anna", "action": "submit", "version": 1, "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"actor": "ola", "action": "comment", "version": 1, "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"actor": "jan", "action": "request_changes", "version": 1, "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"actor": "anna", "action": "draft", "version": 1, "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"actor": "anna", "action": "submit", "version": 1, "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"actor": "jan", "action": "approve", "version": 1, "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"actor": "jan", "action": "withdraw", "version": 1, "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"actor": "jan", "action": "approve", "version": 1, "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"actor": "anna", "action": "draft", "version": 2, "commit": "cccccccccccccccccccccccccccccccccccccccc"},
+    {"actor": "anna", "action": "submit", "version": 2, "commit": "cccccccccccccccccccccccccccccccccccccccc"},
+    {"actor": "jan", "action": "approve", "version": 2, "commit": "cccccccccccccccccccccccccccccccccccccccc"},
+    {"actor": "anna", "action": "archive", "version": 2, "commit": "cccccccccccccccccccccccccccccccccccccccc"}
+  ]
+}
