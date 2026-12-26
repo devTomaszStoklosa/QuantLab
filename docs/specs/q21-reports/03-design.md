@@ -4,4 +4,4 @@ Moduł reporting.report buduje Snapshot z rejestru, run, metrics, regimes, diagn
 
 HTML korzysta z formatowania narrative i tabel tear_sheet. Tekst lokalny kodujemy jako HTML. CSV zawiera jeden wiersz agregatów z surowymi ułamkami. Apostrof zabezpiecza tekst zaczynający się po pominięciu białych znaków od znaku formuły. Liczby ujemne pozostają liczbami.
 
-Testy w tests/test_report.py używają wyłącznie syntetycznego magazynu z presentation/fixtures/results. Wydruk executive sprawdzamy w Chromium na A4, także z długim tytułem i polskimi znakami.
+Testy w tests/test_offline_report.py używają wyłącznie syntetycznego magazynu z presentation/fixtures/results. Wydruk executive sprawdzamy w Chromium na A4, także z długim tytułem i polskimi znakami.
