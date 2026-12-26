@@ -48,7 +48,12 @@ def test_private_text_and_public_boundary(tmp_path):
     )
     path = export(s, "audit", tmp_path, public=False)
     html = path.read_text("utf8")
-    assert "&lt;script&gt;Żółć" in html and "#106" in html and "v1 · archive" in html
+    assert (
+        "&lt;script&gt;Żółć" in html
+        and "Lookback w holdoucie" in html
+        and "2023: 180" in html
+        and "v1 · archive" in html
+    )
     assert "' =SECRET" in path.with_suffix(".csv").read_text("utf8")
     for profile in ("executive", "research", "audit"):
         path = export(s, profile, tmp_path, public=True)
@@ -84,3 +89,12 @@ def test_cli_refuses_mixed_versions(tmp_path, monkeypatch):
     )
     result = runner.invoke(cli.app, args)
     assert result.exit_code == 1 and "Brak spójnej migawki" in result.output
+
+
+def test_legacy_selection_is_not_inferred_from_training(tmp_path):
+    s = snapshot(DEMO, "demo_select")
+    comparison = json.loads(s.registry["comparison"])
+    comparison["holdout"].pop("selection")
+    s.registry["comparison"] = json.dumps(comparison)
+    html = export(s, "audit", tmp_path, public=False).read_text("utf8")
+    assert "#106" in html and "Lookback w holdoucie" not in html

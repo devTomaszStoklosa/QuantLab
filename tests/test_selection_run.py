@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from quantlab import cli
 from quantlab.core.data.provider import PriceBar, WithoutEvents
 from quantlab.core.universe import Instrument, Universe
+from quantlab.research import holdout_details
 from quantlab.research.trials import registered_trials, trials_on_same_data
 from quantlab.validation.cpcv import CpcvSettings
 from quantlab.validation.holdout import (
@@ -189,3 +190,46 @@ def test_momentum_select_v1_freezes_the_answers_to_the_story_s_questions() -> No
     configurations = {t.hypothesis: t.definition.parameters.configurations for t in trials}
     assert configurations["momentum_select_v1"] == 6
     assert sum(configurations.values()) == len(trials) + 5
+
+
+def test_recorded_and_legacy_choices_are_read_only(tmp_path, monkeypatch) -> None:
+    repo = _committed(tmp_path, monkeypatch)
+    runner = CliRunner()
+    command = ["holdout-selection", "select_v1"]
+    assert runner.invoke(cli.app, command).exit_code == 1
+    opened = runner.invoke(cli.app, ["open-holdout", "select_v1"])
+    assert opened.exit_code == 0, opened.output
+    path = repo / "select_v1.opened.json"
+    record = read_holdout_record(path)
+    [choice] = record.selection
+    assert choice.year == 2022 and choice.evaluated_to == date(2021, 12, 31)
+    assert list(choice.sharpes) == ["30", "90", "180"]
+    assert choice.chosen == max(choice.sharpes, key=choice.sharpes.get)
+    assert sum(record.net_pnl["instrument"].values()) == pytest.approx(
+        record.net_pnl["asset_class"]["crypto"]
+    )
+    assert "entry_price" not in path.read_text()
+    monkeypatch.setattr(cli, "_provider", lambda *_: pytest.fail("unexpected fetch"))
+    expected = f"2022 lookback: {choice.chosen}"
+    assert expected in opened.output
+    assert expected in runner.invoke(cli.app, command).output
+
+    # Simulate the old file format. Even a malformed holdout bar must be ignored.
+    path.write_text(record.model_dump_json(exclude={"selection", "diagnostics", "net_pnl"}))
+    original = path.read_bytes()
+    monkeypatch.setattr(holdout_details, "read_cached_bars", lambda *_: None)
+    assert runner.invoke(cli.app, command).exit_code == 1
+    provider = _Trends()
+    universe = Universe.load("mvp-crypto")
+
+    def cached(source, instrument_id, start, end):
+        assert source == "binance" and end == record.end
+        instrument = next(i for i in universe.instruments if i.id == instrument_id)
+        bars = provider.fetch(instrument, start, choice.evaluated_to)
+        return [bar.to_json() for bar in bars] + [{"ts": "2022-01-01"}]
+
+    monkeypatch.setattr(holdout_details, "read_cached_bars", cached)
+    replay = runner.invoke(cli.app, command)
+    assert replay.exit_code == 0, replay.output
+    assert "Reconstructed" in replay.output and expected in replay.output
+    assert path.read_bytes() == original

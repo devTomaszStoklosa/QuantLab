@@ -134,3 +134,11 @@ Każdy wpis zawiera schemaVersion (1), hypothesis, runId, version (od 1), previo
 Pole JSON `comparison.benchmarks` przebiegu trafia do `training.benchmarks` w porównaniu rejestru. Nowe otwarcia przekazują analogiczną listę do `holdout.benchmarks`. W API szczegółów są to `run.benchmarks` i `hypothesis.holdout.benchmarks`. Stare otwarcia bez listy dają null. Pole `benchmark` z q18 nadal określa bazę gotówkową.
 
 Wpis zawiera definition z wersją i instrumentami, feeBps, exploratory, start, end, covered, expected i [miary](specs/q20-benchmarks/02-spec.md) active, trackingError, informationRatio, alpha, beta. Przy braku danych reason zastępuje miary, a nieustalone pola są pomijane. Do migracji odtwórz treningi i rejestr. Nie otwieraj ponownie holdoutów.
+
+## Diagnostyka otwarcia holdoutu
+
+Nowe rekordy `config/holdout/<id>.opened.json` przechowują roczne decyzje strategii w `selection` (okno oceny, liczba dni, dzienny Sharpe netto każdego wariantu i wybrana wartość). Pole `chosen: null` oznacza brak pozycji, a pusta lista oznacza brak decyzji. Rejestr w `comparison.holdout.selection` przekazuje rok i wybór do raportu lokalnego.
+
+Pole `diagnostics` zawiera statystyki strategii, w tym dla skalowania zmiennością porównanie z wersją bez skalowania. `net_pnl` grupuje P&L netto transakcji w jednostkach kapitału początkowego według klasy aktywów, instrumentu, czasu trzymania i roku zamknięcia. Otwarta pozycja trafia do roku ostatniej wyceny. To przypisanie całego wyniku transakcji do jednego roku, więc nie mierzy rocznej stopy zwrotu. Ceny i rejestr transakcji pozostają poza zapisem.
+
+`narrate` i panel Narrative pokazują zapisane szczegóły. Diagnostyka nie zmienia kryterium ani werdyktu. Starsze otwarcia pozostają bez zmian, a [holdout-selection](CLI-REFERENCE.md#holdout-selection) pozwala osobno odtworzyć pierwszy wybór.

@@ -999,6 +999,26 @@
       "text": "Werdykt holdoutu: inconclusive (kryterium: Synthetic demo. Median Sharpe of the CPCV paths \u003E 0 in training; holdout net Sharpe under the realistic cost model \u003E 0 and permutation-test p-value \u003C 0.1.)"
     },
     {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "Lookback na 2023: 180. Dzienny Sharpe netto do 2022-12-31 (1280 dni): 30 = -0.0192432, 90 = -0.0436888, 180 = -0.0071011."
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 klasy aktyw\u00F3w: crypto \u22120.0676"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 instrumenty: btc-usdt \u002B0.0630, eth-usdt \u22120.1306"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 czas trzymania: 31-90d \u22120.3376, 1-7d \u22120.0614, 8-30d \u22120.0746, 91-365d \u002B0.4061"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 rok zamkni\u0119cia lub wyceny na koniec holdoutu: 2023 \u22120.0676"
+    },
+    {
       "section": "Wniosek",
       "text": "Status ko\u0144cowy: rejected. Wynika z regu\u0142 zapisanych przed wynikami: CPCV (mediana Sharpe \u015Bcie\u017Cek) niezaliczony, holdout inconclusive \u2192 rejected."
     }

@@ -99,6 +99,7 @@ from quantlab.reporting.results_store import (
 )
 from quantlab.reporting.tear_sheet import Contrast, TearSheet, render_html
 from quantlab.research.definition import StudyParameters, TrainingDiagnostic
+from quantlab.research.holdout_details import holdout_net_pnl, reconstruct_first_choice
 from quantlab.research.hypothesis import concluded_status
 from quantlab.research.plan import Step, build_plan, read_state
 from quantlab.research.ticker_review import (
@@ -115,8 +116,8 @@ from quantlab.research.trials import (
 from quantlab.risk.conditional import regime_conditional_metrics
 from quantlab.risk.regime import VOLATILITY_REGIMES, VolatilityTercileClassifier, label_periods
 from quantlab.risk.stress import ShockScenario, stress_run, worst_day_scenario
-from quantlab.strategy.base import Strategy
 from quantlab.strategy.members_only import MembersOnly
+from quantlab.strategy.selected_parameter import SelectedParameter, SelectionRecord
 from quantlab.validation.base import SignificanceTest, Validator
 from quantlab.validation.cpcv import CPCV_GATE_RULE, CpcvSettings, cpcv_gate
 from quantlab.validation.holdout import (
@@ -374,7 +375,7 @@ def _refuse_errors(report: QualityReport, hypothesis: str) -> None:
     )
 
 
-def _strategy(parameters: StudyParameters, universe: Universe) -> Strategy:
+def _strategy(parameters: StudyParameters, universe: Universe) -> MembersOnly:
     """The hypothesis's strategy, seeing only the universe's members on each date (REQ-503)."""
     return MembersOnly(parameters.build_strategy(), universe)
 
@@ -444,9 +445,11 @@ def _run_study(
     end: date,
     seed: int,
     git_sha: str,
+    *,
+    strategy: MembersOnly | None = None,
 ) -> BacktestRun:
     return run_backtest(
-        strategy=_strategy(parameters, universe),
+        strategy=strategy if strategy is not None else _strategy(parameters, universe),
         cost_model=cost_model,
         bars=bars,
         universe_name=universe.name,
@@ -659,6 +662,7 @@ def open_frozen_holdout(
     bars = _fetch_bars(provider, universe, parameters, config.start, config.end)
     # Nothing is computed, recorded or shown on holdout data with an error (REQ-1411).
     _refuse_errors(_quality(universe, bars), config.hypothesis)
+    strategy = _strategy(parameters, universe)
     run = _run_study(
         bars,
         parameters,
@@ -668,6 +672,7 @@ def open_frozen_holdout(
         config.end,
         seed,
         git_sha,
+        strategy=strategy,
     )
     metrics = run_metrics(run, universe.periods_per_year)
     criterion = config.success_criterion
@@ -676,7 +681,17 @@ def open_frozen_holdout(
     ).validate(run)
     p_value = permutation.detail.get("p_value")  # absent when there was nothing to test
 
+    # A short or constant sample can make a descriptive fit undefined.
+    # Preserve the one-time verdict even then.
+    try:
+        diagnostics = parameters.training_diagnostics(bars, config.start, config.end)
+    except ValueError:
+        diagnostics = [TrainingDiagnostic(title="Strategy diagnostics", values={"estimate": None})]
+    inner = strategy.strategy
     record = HoldoutRecord(
+        selection=inner.history if isinstance(inner, SelectedParameter) else None,
+        diagnostics=diagnostics,
+        net_pnl=holdout_net_pnl(run, bars, universe),
         comparison=context(run, universe) | {"benchmarks": benchmarks(run, universe, bars)},
         hypothesis=config.hypothesis,
         frozen_at_commit=frozen.frozen_at_commit,
@@ -1480,6 +1495,20 @@ def trials_command(
     typer.echo("Descriptive only: not part of any pass rule or of any hypothesis verdict.")
 
 
+def _print_choice(choice: SelectionRecord) -> None:
+    typer.echo(
+        f"{choice.year} lookback: {choice.chosen or 'no position'} "
+        f"(history through {choice.evaluated_to}, {choice.days} days)"
+    )
+    typer.echo(
+        "Daily net Sharpe: "
+        + ", ".join(
+            f"{label}={value:.6g}" if value is not None else f"{label}=n/a"
+            for label, value in choice.sharpes.items()
+        )
+    )
+
+
 def _print_holdout(record: HoldoutRecord) -> None:
     permutation = record.permutation
     # Records opened before q5 name no test: they come from the day shuffle.
@@ -1510,6 +1539,32 @@ def _print_holdout(record: HoldoutRecord) -> None:
         typer.echo(f"Low confidence: only {permutation['active_days']} days with a position")
     typer.echo(f"Criterion:      {record.criterion}")
     typer.echo(f"Verdict:        {record.verdict.upper()}")
+    for choice in record.selection or []:
+        _print_choice(choice)
+
+
+@app.command("holdout-selection")
+def holdout_selection(hypothesis: Annotated[str, _HYPOTHESIS_ARGUMENT]) -> None:
+    """Read recorded choices or reconstruct the first legacy choice offline."""
+    path = _record_path(hypothesis)
+    if not path.is_file():
+        typer.echo("Error: holdout is sealed", err=True)
+        raise typer.Exit(1)
+    record = read_holdout_record(path)
+    if record.selection is not None:
+        typer.echo("Recorded holdout choices:" if record.selection else "No decisions recorded.")
+        for choice in record.selection:
+            _print_choice(choice)
+        return
+    try:
+        choice = reconstruct_first_choice(_load_definition(hypothesis), record)
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(
+        "Reconstructed first choice from local cache and current code, not recorded at opening:"
+    )
+    _print_choice(choice)
 
 
 @app.command("open-holdout")

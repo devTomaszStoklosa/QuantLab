@@ -855,6 +855,22 @@
       "text": "Werdykt holdoutu: inconclusive (kryterium: Synthetic demo. Holdout net Sharpe under the realistic cost model \u003E 0 and permutation-test p-value \u003C 0.1.)"
     },
     {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 klasy aktyw\u00F3w: crypto \u002B0.4872"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 instrumenty: btc-usdt \u002B0.3679, eth-usdt \u002B0.1193"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 czas trzymania: 8-30d \u22120.1692, 1-7d \u22120.1736, 91-365d \u002B0.8300"
+    },
+    {
+      "section": "Wynik \u2014 holdout 2023-01-01 \u2192 2023-06-30",
+      "text": "P\u0026L netto transakcji \u2014 rok zamkni\u0119cia lub wyceny na koniec holdoutu: 2023 \u002B0.4872"
+    },
+    {
       "section": "Wniosek",
       "text": "Status ko\u0144cowy: rejected. Wynika z regu\u0142 zapisanych przed wynikami: walk-forward niezaliczony, holdout inconclusive \u2192 rejected."
     }

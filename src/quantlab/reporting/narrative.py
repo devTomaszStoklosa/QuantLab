@@ -276,6 +276,7 @@ class TemplateNarrator:
                     label="Werdykt holdoutu",
                     text=f"{holdout.verdict} (kryterium: {holdout.criterion})",
                 ),
+                *_holdout_details(row),
             ],
             table=table,
         )
@@ -389,6 +390,53 @@ def _regimes(facts: Facts) -> str:
         )
         + f". {facts.run['regime_method']}"
     )
+
+
+def _holdout_details(row: RegistryRow) -> list[Paragraph]:
+    holdout = row.holdout
+    assert holdout is not None
+    details = []
+    if row.strategy == "time_series_momentum_selected" and holdout.selection is None:
+        details.append(Paragraph(text="Zapis otwarcia nie zawiera wyboru lookbacku."))
+    if holdout.selection == []:
+        details.append(Paragraph(text="W holdoucie nie było decyzji o wyborze parametru."))
+    for choice in holdout.selection or []:
+        scores = ", ".join(
+            f"{label} = {value:.6g}" if value is not None else f"{label} = n/a"
+            for label, value in choice.sharpes.items()
+        )
+        details.append(
+            Paragraph(
+                label=f"Lookback na {choice.year}",
+                text=f"{choice.chosen or 'brak pozycji'}. Dzienny Sharpe netto do "
+                f"{choice.evaluated_to} ({choice.days} dni): {scores}.",
+            )
+        )
+    for diagnostic in holdout.diagnostics:
+        details.append(
+            Paragraph(
+                label=diagnostic.title,
+                text=", ".join(
+                    f"{label} {value:.4g}" if value is not None else f"{label} n/a"
+                    for label, value in diagnostic.values.items()
+                ),
+            )
+        )
+    for key, title in (
+        ("asset_class", "klasy aktywów"),
+        ("instrument", "instrumenty"),
+        ("holding_period", "czas trzymania"),
+        ("exit_year", "rok zamknięcia lub wyceny na koniec holdoutu"),
+    ):
+        totals = holdout.net_pnl.get(key)
+        if totals:
+            details.append(
+                Paragraph(
+                    label=f"P&L netto transakcji — {title}",
+                    text=", ".join(f"{name} {pnl(value)}" for name, value in totals.items()),
+                )
+            )
+    return details
 
 
 def _asset_classes(facts: Facts) -> str:
