@@ -6,7 +6,8 @@ from typing import Literal, Self
 import yaml
 from pydantic import BaseModel, model_validator
 
-from quantlab.research.definition import StudyParameters
+from quantlab.research.definition import StudyParameters, TrainingDiagnostic
+from quantlab.strategy.selected_parameter import SelectionRecord
 from quantlab.validation.base import SignificanceTest
 from quantlab.validation.cpcv import CpcvSettings
 
@@ -95,6 +96,10 @@ class HoldoutRecord(BaseModel):
     criterion: str
     verdict: HoldoutVerdict
     comparison: dict | None = None
+    # None means the opening predates selection logging. An empty list means no decisions.
+    selection: list[SelectionRecord] | None = None
+    diagnostics: list[TrainingDiagnostic] = []
+    net_pnl: dict[str, dict[str, float]] = {}
 
 
 def write_holdout_record(path: Path, record: HoldoutRecord) -> None:

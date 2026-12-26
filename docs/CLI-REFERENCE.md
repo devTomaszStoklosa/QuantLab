@@ -25,6 +25,7 @@ Zmienne Tiingo istnieją na wypadek zmiany limitów planu; adapter sam pilnuje l
 | Komenda | Co robi | Zapisuje | Sieć |
 |---|---|---|---|
 | `run [HIPOTEZA]` | przebieg okresu treningowego pod trzema modelami kosztów, walk-forward (albo CPCV w `q8`), test istotności, reżimy, stress test, rejestr transakcji, DSR/PBO | magazyn wyników `results/`, opcjonalnie tear-sheet | tak |
+| `holdout-selection HIPOTEZA` | wybory parametru z otwarcia lub rekonstrukcja pierwszego wyboru z cache | stdout | nie |
 | `open-holdout [HIPOTEZA]` | jednorazowe otwarcie holdoutu, werdykt wg zamrożonego kryterium | `config/holdout/<id>.opened.json`, odświeża rejestr | tak (pierwszy raz) |
 | `compare-engines [HIPOTEZA]` | porównanie silnika wektorowego z event-driven na treningu (opisowe) | nic | tak |
 | `trials [HIPOTEZA]` | wszystkie próby na tych samych danych: Sharpe, PSR, DSR, PBO | nic | tak |
@@ -56,6 +57,16 @@ uv run quantlab open-holdout momentum_v1
 - Gdy holdout jest już otwarty, pokazuje zapisany wynik i nie pobiera danych. Zapis powstaje z wyłącznym utworzeniem pliku, więc nie da się go nadpisać.
 - Po otwarciu odświeża rejestr w magazynie wyników.
 - Trzeba zacommitować plik `.opened.json`; kolejność kroków wskazuje `plan`.
+
+### `holdout-selection`
+
+```bash
+uv run quantlab holdout-selection momentum_select_v1
+```
+
+Dla nowego zapisu komenda pokazuje każdy roczny wybór i dzienny Sharpe netto wszystkich wariantów. Dla starszego zapisu bez tych pól może odtworzyć pierwszy wybór z lokalnego cache otwarcia (statyczne uniwersum Binance bez instrumentu gotówkowego). Sprawdza zgodność definicji, commitu i dat z rekordem. Odczytuje plik cache dla pełnego zakresu, ale do obliczeń trafiają wyłącznie dane sprzed 1 stycznia pierwszego roku holdoutu. Dla `momentum_select_v1` obejmują więc także lata 2024–2025 po treningu.
+
+Rekonstrukcja korzysta z bieżącego kodu i lokalnej kopii danych. Nie stanowi zapisu historycznej decyzji. Komenda nie pobiera cen, nie oblicza wyniku holdoutu i niczego nie zapisuje. Przy zamkniętym holdoucie lub braku potrzebnego cache kończy się błędem. `narrate` korzysta wyłącznie z zapisanych faktów.
 
 ### `trials`, `compare-engines`
 

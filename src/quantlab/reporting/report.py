@@ -181,7 +181,17 @@ def export(s: Snapshot, profile: str, output: Path, *, public: bool) -> Path:
     if s.decisions and not current:
         section("Ostrzeżenie", "Ostatnia decyzja dotyczy innego przebiegu.")
     if opened and "select" in row["strategy"]:
-        section("Ograniczenie", "Brak zapisu wyboru parametru holdoutu (#106).")
+        selection = json.loads(row["comparison"])["holdout"].get("selection")
+        if selection is None:
+            section("Ograniczenie", "Brak zapisu wyboru parametru holdoutu (#106).")
+        elif not public:
+            section(
+                "Lookback w holdoucie",
+                ", ".join(
+                    f"{item['year']}: {item['chosen'] or 'brak pozycji'}" for item in selection
+                )
+                or "Brak decyzji.",
+            )
     if profile != "executive":
         fields.update(
             cost_sharpe_difference=run["cost_sharpe_difference"],

@@ -139,3 +139,23 @@ def test_a_holdout_without_positions_is_recorded_as_inconclusive(tmp_path: Path,
     shown = capsys.readouterr().out
     assert "Sharpe (net):        n/a" in shown
     assert "Verdict:        INCONCLUSIVE" in shown
+
+
+def test_volatility_diagnostics_survive_opening(tmp_path: Path) -> None:
+    config = parse_holdout_config(
+        Path(__file__).parents[1] / "config/holdout/momentum_voltarget_v1.yaml"
+    )
+    path = tmp_path / "scaled.opened.json"
+    record = open_frozen_holdout(
+        _SyntheticProvider(),
+        FrozenHoldout(config=config, frozen_at_commit="abc123"),
+        path,
+        10,
+        0,
+        "def456",
+        _OPENED_AT,
+    )
+    assert record == read_holdout_record(path)
+    contrast = record.diagnostics[-1].values
+    assert contrast["Sharpe scaled"] == pytest.approx(record.sharpe)
+    assert contrast["Sharpe unscaled"] is not None

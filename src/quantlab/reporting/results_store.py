@@ -698,6 +698,10 @@ def _comparisons(store: Path, rows: list[RegistryRow]) -> dict[str, str]:
                 maxDrawdown=_number(h.max_drawdown),
                 pValue=_number(h.p_value),
             )
+            if h.selection is not None:
+                opened[name]["selection"] = [
+                    {"year": choice.year, "chosen": choice.chosen} for choice in h.selection
+                ]
     compare(training)
     compare(opened)
     return {
