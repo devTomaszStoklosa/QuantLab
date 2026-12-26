@@ -236,3 +236,7 @@ Historia decyzji badacza uzupełnia „Co dalej” z q15. CLI zapisuje wersje, e
 ### [q20-benchmarks](specs/q20-benchmarks/01-story.md) (#195)
 
 Wersjonowane buy-and-hold i koszyk BTC/ETH, metryki względne oraz pokrycie sesji w szczegółach badania i porównaniu q18.
+
+### [q21-reports](specs/q21-reports/01-story.md) (#196)
+
+Trzy profile raportu HTML i CSV ze wspólnej migawki, wydruk A4 oraz ograniczony eksport publiczny zgodny z ADR-0010.
