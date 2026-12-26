@@ -18,7 +18,7 @@ import pyarrow.parquet as pq
 from pydantic import BaseModel
 
 from quantlab.core.universe import Universe
-from quantlab.reporting.results_store import RUN_FILE, SCHEMA_VERSION
+from quantlab.reporting.results_store import RUN_FILE, SCHEMA_VERSION, UNIVERSE_HASH_KEY
 from quantlab.research.decisions import history
 from quantlab.research.documentation import Documentation, closure_problem, log_entries
 from quantlab.research.ticker_review import validate_review
@@ -51,6 +51,7 @@ class StoredRun:
     trials: list[str] | None  # None in a schema that did not store them
     gate: str | None = None
     run_id: str | None = None
+    universe_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,7 @@ class HypothesisState:
     record_committed: bool
     unopened_prerequisites: list[str] = field(default_factory=list)
     audit_error: str | None = None
+    universe_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -101,7 +103,9 @@ def _stored_run(store: Path, hypothesis: str) -> StoredRun | None:
     path = store / hypothesis / RUN_FILE
     if not path.exists():
         return None
-    columns = pq.read_schema(path).names
+    schema = pq.read_schema(path)
+    columns = schema.names
+    digest = (schema.metadata or {}).get(UNIVERSE_HASH_KEY)
     wanted = [
         name
         for name in ("schema_version", "trials", "in_sample_passed", "run_id")
@@ -116,6 +120,7 @@ def _stored_run(store: Path, hypothesis: str) -> StoredRun | None:
     return StoredRun(
         gate=gate,
         run_id=rows[0].get("run_id"),
+        universe_hash=digest.decode(errors="replace") if digest else None,
         schema_version=rows[0]["schema_version"],
         trials=rows[0].get("trials"),
     )
@@ -196,6 +201,7 @@ def _hypothesis_state(
     return HypothesisState(
         hypothesis=trial.hypothesis,
         universe=universe_name,
+        universe_hash=universe.fingerprint() if source is not None else None,
         source=source,
         universe_path=_relative(repository, universe_file),
         universe_committed=universe_file.exists() and _git_committed(universe_file),
@@ -232,6 +238,10 @@ def _stale(state: HypothesisState) -> str | None:
         changes = [f"new trials on its data: {', '.join(added)}"] if added else []
         changes += [f"trials gone: {', '.join(removed)}"] if removed else []
         return "; ".join(changes) or "trials on its data reordered"
+    if not stored.universe_hash:
+        return "stored run has no universe fingerprint"
+    if stored.universe_hash != state.universe_hash:
+        return f"universe {state.universe} changed since training"
     return None
 
 

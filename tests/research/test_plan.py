@@ -22,7 +22,8 @@ def _hypothesis(name: str, **changes) -> HypothesisState:
         "universe_committed": True,
         "load_error": None,
         "trials": _CRYPTO,
-        "stored": StoredRun(schema_version=SCHEMA_VERSION, trials=_CRYPTO),
+        "universe_hash": "current",
+        "stored": StoredRun(schema_version=SCHEMA_VERSION, trials=_CRYPTO, universe_hash="current"),
         "record_path": f"config/holdout/{name}.opened.json",
         "record": False,
         "record_committed": False,
@@ -239,3 +240,9 @@ def test_overview_counts_hypotheses_once_across_blockers():
     assert summaries(items)[0]["total"] == 4
     assert summaries(items)[0]["blocked"] == 2
     assert items[-1]["actions"] == []
+
+
+def test_universe_change_does_not_reopen_an_existing_holdout() -> None:
+    steps, _ = _plan(_hypothesis("mom_v1", universe_hash="changed", record=True))
+    assert steps["train:mom_v1"].state == "pending"
+    assert steps["holdout:mom_v1"].state == "done"

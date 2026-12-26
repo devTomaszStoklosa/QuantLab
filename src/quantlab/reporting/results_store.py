@@ -34,6 +34,7 @@ from quantlab.validation.holdout import HoldoutRecord, holdout_passed, read_hold
 SCHEMA_VERSION = 5
 REGISTRY_FILE = "hypotheses.parquet"
 RUN_FILE = "run.parquet"
+UNIVERSE_HASH_KEY = b"quantlab.universe_sha256"
 
 _DATE = pa.date32()
 _TIMESTAMP = pa.timestamp("us", tz="UTC")
@@ -310,6 +311,7 @@ class RunEvidence(BaseModel):
     pnl_groups: dict[str, dict[str, PnlGroup]]
     diagnostics: list[TrainingDiagnostic]
     data_source: str
+    universe_hash: str | None = None
 
     @model_validator(mode="after")
     def _complete(self) -> "RunEvidence":
@@ -570,7 +572,10 @@ def write_run(store: Path, evidence: RunEvidence) -> Path:
         if leftover.exists():
             shutil.rmtree(leftover)
     staging.mkdir(parents=True)
-    _write_table(staging / RUN_FILE, RUN_SCHEMA, [_run_row(evidence)])
+    schema = RUN_SCHEMA
+    if evidence.universe_hash:
+        schema = schema.with_metadata({UNIVERSE_HASH_KEY: evidence.universe_hash.encode()})
+    _write_table(staging / RUN_FILE, schema, [_run_row(evidence)])
     for name, rows in _tables(evidence).items():
         _write_table(staging / f"{name}.parquet", TABLE_SCHEMAS[name], rows)
     if target.exists():

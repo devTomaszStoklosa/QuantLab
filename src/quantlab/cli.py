@@ -1282,6 +1282,7 @@ def run(
         RunEvidence(
             comparison=context(sheet.run, universe)
             | {"benchmarks": benchmarks(sheet.run, universe, bars)},
+            universe_hash=universe.fingerprint(),
             sheet=sheet,
             cost_sensitivity=sensitivity,
             trades=trades,
