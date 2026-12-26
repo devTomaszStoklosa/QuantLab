@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { api, type HypothesisSummary, type Status } from '../api';
 import { Command, Disclaimer, ErrorNotice, Loading, PageHead, SyntheticNotice } from '../components';
 import { QF, type Column } from '../design-system';
 import { isSynthetic, range, ratio, sha } from '../format';
 import { useResource } from '../resource';
-import { href } from '../route';
+import { href, useRoute, type Section } from '../route';
 
 type Tab = 'all' | Status;
 
@@ -17,7 +16,7 @@ const TABS: Array<{ value: Tab; label: string }> = [
   { value: 'inconclusive', label: 'Inconclusive' },
 ];
 
-type Row = HypothesisSummary & { id: string };
+type Row = HypothesisSummary & { id: string; link: string };
 
 const COLUMNS: Column<Row>[] = [
   {
@@ -25,7 +24,7 @@ const COLUMNS: Column<Row>[] = [
     label: 'Hypothesis',
     render: (id: string, row) => (
       <div>
-        <a className="qf-num" style={{ fontWeight: 600 }} href={href.hypothesis(id)}>
+        <a className="qf-num" style={{ fontWeight: 600 }} href={row.link}>
           {id}
         </a>
         <div className="qf-muted" style={{ fontSize: 12 }}>
@@ -79,15 +78,24 @@ const COLUMNS: Column<Row>[] = [
   },
 ];
 
-export function RegistryScreen() {
+export function RegistryScreen({ section, title }: { section?: Section; title?: string } = {}) {
   const registry = useResource('hypotheses', api.hypotheses);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [tab, setTab] = useState<Tab>('all');
+  const route = useRoute();
+  const selected = route.ids ?? [];
+  const tab = route.status ?? 'all';
+  const setSelected = (ids: string[]) => { window.location.hash = href.registry({ ...route, ids }); };
 
   if (registry.state === 'loading') return <Loading />;
   if (registry.state === 'failed') return <ErrorNotice error={registry.error} />;
 
   const hypotheses = registry.data;
+  if (section) return <>
+    <PageHead title={title} sub={hypotheses.length ? 'Choose a hypothesis' : 'No hypotheses in the results store'} />
+    {hypotheses.some(h => isSynthetic(h.dataSource)) && <SyntheticNotice />}
+    {hypotheses.map(h => <QF.Panel key={h.hypothesis} title={
+      <a href={href.section(section, h.hypothesis, route)}>{h.hypothesis} →</a>
+    } subtitle={h.strategy} tag={<QF.StatusBadge status={h.status} />} />)}
+  </>;
   const head = (
     <PageHead
       eyebrow={[...new Set(hypotheses.map((h) => h.universe))].join(' · ') || 'Results store'}
@@ -114,13 +122,13 @@ export function RegistryScreen() {
     render: (id: string) => (
       <input type="checkbox" aria-label={`Compare ${id}`} checked={selected.includes(id)}
         disabled={selected.length >= 5 && !selected.includes(id)}
-        onChange={() => setSelected(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])} />
+        onChange={() => setSelected(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id])} />
     ),
   };
   const count = (status: Status) => hypotheses.filter((h) => h.status === status).length;
   const rows: Row[] = hypotheses
     .filter((h) => tab === 'all' || h.status === tab)
-    .map((h) => ({ ...h, id: h.hypothesis }));
+    .map((h) => ({ ...h, id: h.hypothesis, link: href.hypothesis(h.hypothesis, route) }));
   return (
     <>
       {head}
@@ -139,13 +147,15 @@ export function RegistryScreen() {
         <div style={{ padding: '0 16px' }}>
           <p>
             {selected.length >= 2
-              ? <a href={href.comparison(selected)}>Compare {selected.length} hypotheses →</a>
+              ? <a href={href.comparison(selected, route)}>Compare {selected.length} hypotheses →</a>
               : 'Select 2–5 hypotheses to compare'}
             {selected.length > 0 && <button style={{ marginLeft: 12 }} onClick={() => setSelected([])}>Clear selection</button>}
           </p>
           <QF.Tabs
             value={tab}
-            onChange={(value) => setTab(value as Tab)}
+            onChange={value => {
+              window.location.hash = href.registry({ ...route, status: value === 'all' ? undefined : value as Status });
+            }}
             items={TABS.map((t) => ({
               ...t,
               count: t.value === 'all' ? hypotheses.length : count(t.value),

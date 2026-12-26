@@ -240,3 +240,7 @@ Wersjonowane buy-and-hold i koszyk BTC/ETH, metryki względne oraz pokrycie sesj
 ### [q21-reports](specs/q21-reports/01-story.md) (#196)
 
 Trzy profile raportu HTML i CSV ze wspólnej migawki, wydruk A4 oraz ograniczony eksport publiczny zgodny z ADR-0010.
+
+### [q22-navigation](specs/q22-navigation/01-story.md) (#197)
+
+Wspólna nawigacja QuantForge łączy Overview, diagnostykę, dziennik decyzji, rejestr, porównanie i instrukcje raportów lokalnych. Adres zachowuje filtry, wybrane hipotezy i zakładkę. [Przykłady w demo](PRESENTATION.md#nawigacja-q22).
