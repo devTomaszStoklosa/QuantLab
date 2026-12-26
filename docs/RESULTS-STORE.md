@@ -57,6 +57,8 @@ Status wynika z zapisanych bramek (`concluded_status`), nie jest ręcznie ustawi
 
 ## `<hipoteza>/run.parquet`
 
+`quantlab run` zapisuje w metadanych Parquet klucz `quantlab.universe_sha256`. To SHA-256 reprezentacji JSON zwalidowanego modelu uniwersum użytego w treningu, obliczany tak samo jak w audycie emitentów. `plan` porównuje go z bieżącym odciskiem. Brak lub niezgodność oznacza konieczność ponownego treningu. Kolumny i wersja schematu pozostają bez zmian.
+
 Jeden wiersz. Główne grupy kolumn:
 
 | Grupa | Kolumny |
