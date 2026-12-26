@@ -122,3 +122,16 @@ uv run quantlab report momentum_v1 --profile audit --public --output reports/pub
 Domyślny profil `executive` jest przeznaczony do wydruku na jednej stronie A4. Otwórz HTML w przeglądarce i wybierz druk do PDF. Profil `research` dodaje walidację, koszty, benchmarki i reżimy, a lokalny `audit` również parametry, diagnostykę i historię decyzji.
 
 Polecenie zapisuje lub zastępuje pliki `<id>-<profil>-local.html` i `.csv` w `reports/` lub w katalogu podanym przez `--output`. CSV przechowuje stopy zwrotu jako ułamki. **Pliki lokalne pozostają prywatne.** Opcja `--public` tworzy osobną parę z końcówką `-public` zgodnie z [listą dozwolonych pól](specs/q21-reports/02-spec.md). Niczego nie wysyła. Przy błędzie spójności sprawdź wersję przebiegu i odśwież rejestr.
+
+## paper-demo
+
+Lokalna symulacja q23 na syntetycznych danych. W katalogu projektu uruchom kolejno
+
+```bash
+uv run quantlab paper-demo --sessions 6
+uv run quantlab paper-demo
+```
+
+Pierwsze wywołanie na pustym dzienniku kończy się po sześciu sesjach z jednym oczekującym zleceniem. Drugie wznawia pracę do sesji 12. Opcja `--sessions` (1–12) określa długość odtwarzanego strumienia. Powtórzenie nie cofa ani nie powiela zapisów w `paper/journal.sqlite3`. Do niezależnej próby użyj pustego katalogu roboczego z zainstalowanym CLI.
+
+Po 12 sesjach kapitał wynosi 8949,43, koszty 42,98, a gotówka −98,97. Ujemna gotówka wynika z wyznaczenia ilości na poprzednim zamknięciu, zmiany ceny do otwarcia i prowizji. Model q2 nie ogranicza zakupu do dostępnej gotówki. [Założenia i ograniczenia symulacji](adr/0011-forward-testing.md).
