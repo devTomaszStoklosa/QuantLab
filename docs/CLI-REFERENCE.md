@@ -106,3 +106,17 @@ uv run quantlab decide demo_momentum monitor --previous 2 --author "Jan" --reaso
 ```
 
 Usuń --check, aby zapisać decyzję. Pierwszy wpis ma domyślne --previous 0. Dostępne typy to monitor (wymaga --condition), research_further (wymaga --idea z ID innej zarejestrowanej hipotezy), archive, data_review i paper_candidate. Narrate tworzy tylko szkic. Po zmianie odśwież przegląd przez `uv run quantlab registry`.
+
+## report
+
+Po zapisaniu przebiegu i rejestru w katalogu `results/` uruchom np.
+
+```bash
+uv run quantlab report momentum_v1
+uv run quantlab report momentum_v1 --profile research --output reports/review
+uv run quantlab report momentum_v1 --profile audit --public --output reports/public
+```
+
+Domyślny profil `executive` jest przeznaczony do wydruku na jednej stronie A4. Otwórz HTML w przeglądarce i wybierz druk do PDF. Profil `research` dodaje walidację, koszty, benchmarki i reżimy, a lokalny `audit` również parametry, diagnostykę i historię decyzji.
+
+Polecenie zapisuje lub zastępuje pliki `<id>-<profil>-local.html` i `.csv` w `reports/` lub w katalogu podanym przez `--output`. CSV przechowuje stopy zwrotu jako ułamki. **Pliki lokalne pozostają prywatne.** Opcja `--public` tworzy osobną parę z końcówką `-public` zgodnie z [listą dozwolonych pól](specs/q21-reports/02-spec.md). Niczego nie wysyła. Przy błędzie spójności sprawdź wersję przebiegu i odśwież rejestr.

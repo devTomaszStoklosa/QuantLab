@@ -1858,6 +1858,28 @@ def _today() -> date:
     return datetime.now(tz=UTC).date()
 
 
+@app.command("report")
+def report(
+    hypothesis: str,
+    profile: str = "executive",
+    output: Path = Path("reports"),
+    public: bool = False,
+) -> None:
+    """Write offline HTML and CSV for executive, research or audit review."""
+    from quantlab.reporting.report import export, snapshot
+
+    try:
+        data = snapshot(_RESULTS_DIR, hypothesis)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        typer.echo(f"Brak spójnej migawki: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    try:
+        typer.echo(export(data, profile, output, public=public))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        typer.echo(f"Report error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
 @app.command("narrate")
 def narrate(
     hypothesis: Annotated[str, _HYPOTHESIS_ARGUMENT] = _DEFAULT_HYPOTHESIS,
