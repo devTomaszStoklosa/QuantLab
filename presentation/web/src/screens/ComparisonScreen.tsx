@@ -4,7 +4,7 @@ import { Disclaimer, ErrorNotice, Loading, PageHead, SyntheticNotice } from '../
 import { QF } from '../design-system';
 import { cost, isSynthetic, percent, probability, ratio } from '../format';
 import { useResource } from '../resource';
-import { href } from '../route';
+import { href, useRoute } from '../route';
 
 const headers = ['Partition', 'Hypothesis', 'Status', 'Net CAGR', 'Sharpe', 'Max drawdown',
   'Volatility', 'Costs', 'p-value', 'Start', 'End', 'Currency', 'Returns', 'Benchmark',
@@ -62,6 +62,7 @@ function Plot({ rows, field }: { rows: (ComparisonRow & { series: EquityPoint[] 
 }
 
 export function ComparisonScreen({ ids }: { ids: string }) {
+  const route = useRoute();
   const resource = useResource(ids, () => api.comparison(ids));
   if (resource.state === 'loading') return <Loading />;
   if (resource.state === 'failed') return <ErrorNotice error={resource.error} />;
@@ -70,8 +71,12 @@ export function ComparisonScreen({ ids }: { ids: string }) {
     !!r.series && r.series.length > 1 && rows.every(peer => peer.id === r.id || r.training.pairs[peer.id]?.compatible));
   return <>
     <PageHead eyebrow="Hypothesis registry" title="Comparison" sub="Results in selection order. Each partition is evaluated separately." />
-    <a href={href.registry}>← Registry</a>
+    <a href={href.registry(route)}>← Registry</a>
     {rows.some(r => isSynthetic(r.training.source)) && <SyntheticNotice />}
+    <nav className="ql-links" aria-label="Reports">
+      {rows.map(row => <a key={row.id} href={href.section('reports', row.id, route)}>Report · {row.id} →</a>)}
+    </nav>
+    {!rows.length && <p>No hypotheses to compare.</p>}
     <Section title="Training" rows={rows.map(r => cells('Training', r.id, r.training))} />
     {compatible && <><Plot rows={rows} field="equity" /><Plot rows={rows} field="drawdown" /></>}
     <Section title="Opened holdouts" rows={rows.flatMap(r => r.holdout ? [cells('Opened holdouts', r.id, r.holdout)] : [])} />

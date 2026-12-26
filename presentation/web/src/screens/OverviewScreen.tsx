@@ -1,8 +1,8 @@
-import { api, type Summary } from '../api';
+import type { Overview, Summary } from '../api';
 import { Disclaimer, ErrorNotice, Loading, PageHead, SyntheticNotice } from '../components';
 import { QF } from '../design-system';
-import { useResource } from '../resource';
-import { href } from '../route';
+import type { Resource } from '../resource';
+import { href, useRoute } from '../route';
 
 type Filters = { market: string; strategy: string };
 
@@ -10,8 +10,8 @@ function breakdown(summary: Summary | undefined, key: 'stage' | 'verdict' | 'dat
   return Object.entries(summary?.[key] ?? {}).map(([value, count]) => `${value} ${count}`).join(' · ') || '—';
 }
 
-export function OverviewScreen({ filters, onChange }: { filters: Filters; onChange: (value: Filters) => void }) {
-  const resource = useResource('overview', api.overview);
+export function OverviewScreen({ resource, filters, onChange }: { resource: Resource<Overview>; filters: Filters; onChange: (value: Filters) => void }) {
+  const route = useRoute();
   if (resource.state === 'loading') return <Loading />;
   if (resource.state === 'failed') return <ErrorNotice error={resource.error} />;
   const { items, source, generatedAt, synthetic, dataVersion } = resource.data;
@@ -43,7 +43,7 @@ export function OverviewScreen({ filters, onChange }: { filters: Filters; onChan
       </QF.Panel>
       {!rows.length && <p>No hypotheses match these filters.</p>}
       {rows.map(row => (
-        <QF.Panel key={row.id} title={<a href={href.hypothesis(row.id)}>{row.id}</a>}
+        <QF.Panel key={row.id} title={<a href={href.hypothesis(row.id, route)}>{row.id}</a>}
           subtitle={`${row.market} · ${row.strategy} · Data: ${row.data}`} tag={<QF.StatusBadge status={row.verdict} />}>
           {!row.actions.length && 'Research closed'}
           {row.actions.map(action => (
@@ -52,6 +52,8 @@ export function OverviewScreen({ filters, onChange }: { filters: Filters; onChan
               <div className="qf-muted">{action.reason} <code className="qf-code">{action.code}</code></div>
             </div>
           ))}
+          {row.actions.some(action => action.state === 'blocked') &&
+            <a href={href.section('quality', row.id, route)}>Inspect diagnostics →</a>}
         </QF.Panel>
       ))}
       <Disclaimer />

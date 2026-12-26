@@ -91,3 +91,21 @@ Hipotezy `demo_*` w `presentation/fixtures/results/` powstają z pełnego pipeli
 1. Zmień schemat po stronie Pythona i podnieś `SCHEMA_VERSION` ([RESULTS-STORE.md](RESULTS-STORE.md)).
 2. Dostosuj `StoreSchema.cs`, odczyt w `Store/` i modele; zaktualizuj typy w `web/src/api.ts`.
 3. Zregeneruj fixtures i uruchom testy .NET oraz aplikacji.
+
+## Nawigacja q22
+
+Po uruchomieniu profilu demo każda strona pokazuje „Synthetic demo”. Poniższe przykłady korzystają wyłącznie z syntetycznego magazynu.
+
+1. Otwórz [Overview dla portfela](http://localhost:5080/#/overview?market=mvp-crypto&strategy=strategy_portfolio). Wybierz **Inspect diagnostics**. Otwarcie holdoutu portfela czeka na składniki. **Decision history** pokazuje historię lub informację o braku decyzji. Dwa kroki Wstecz przywracają oba filtry.
+2. W [rejestrze](http://localhost:5080/#/) zaznacz kolejno `demo_momentum` i `demo_pairs`. Wybierz **Compare 2 hypotheses** i **Report · demo_momentum**. Widok podaje polecenia CLI generujące lokalne HTML i CSV. Przy pracy na demo przejdź do `presentation/fixtures` i dodaj `--output ../../reports/demo`, aby zapisać pliki w ignorowanym katalogu. API nie udostępnia raportów. Obowiązuje [ADR-0010](adr/0010-public-repo-data-boundary.md).
+
+| Fragment adresu | Widok |
+|---|---|
+| `#/?status=rejected` | Rejestr z filtrem statusu |
+| `#/h/demo_momentum` | Wszystkie dowody, opcjonalnie `?tab=performance`, `?tab=validation` lub `?tab=trades&side=short` |
+| `#/comparison?ids=demo_momentum,demo_pairs` | Porównanie w kolejności zaznaczenia |
+| `#/quality/demo_portfolio` | [Blokady i diagnostyka przy 360 px](specs/q22-navigation/quality360.png) |
+| `#/journal/demo_momentum` | Wersje decyzji z identyfikatorami przebiegów |
+| `#/reports/demo_momentum` | [Raporty lokalne przy 1280 px](specs/q22-navigation/reports1280.png) |
+
+Bez ID w trzech ostatnich widokach można wybrać hipotezę z listy. Link zawiera stan wyboru, więc po odświeżeniu aplikacja odczyta te same filtry z adresu i aktualne dane z magazynu.

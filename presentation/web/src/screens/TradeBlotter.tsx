@@ -3,6 +3,7 @@ import { api, type Trade, type TradeQuery, type TradeSort } from '../api';
 import { ErrorNotice, Loading } from '../components';
 import { QF, type Column } from '../design-system';
 import { cost, percent, pnl, price } from '../format';
+import { href, useRoute, type TradeFilters } from '../route';
 import { useResource } from '../resource';
 
 export const PAGE_SIZE = 25;
@@ -13,8 +14,12 @@ const tone = (value: number) => (value < 0 ? 'loss' : value > 0 ? 'gain' : null)
 
 /** The run's trade ledger: filtered, sorted and paged by the API (REQ-742). */
 export function TradeBlotter({ id, instruments }: { id: string; instruments: string[] }) {
-  const [instrument, setInstrument] = useState('');
-  const [side, setSide] = useState<'' | 'long' | 'short'>('');
+  const route = useRoute();
+  const { instrument = '', side = '' } = route.screen === 'hypothesis' ? route.trades ?? {} : {};
+  function filter(trades: TradeFilters) {
+    window.location.hash = href.hypothesis(id, route, route.screen === 'hypothesis' ? route.tab : undefined, trades);
+    setOffset(0);
+  }
   const [sort, setSort] = useState<TradeSort>('entryTs');
   const [order, setOrder] = useState<'asc' | 'desc'>('asc');
   const [offset, setOffset] = useState(0);
@@ -77,8 +82,7 @@ export function TradeBlotter({ id, instruments }: { id: string; instruments: str
         aria-label="Instrument"
         value={instrument}
         onChange={(event) => {
-          setInstrument(event.target.value);
-          setOffset(0);
+          filter({ instrument: event.target.value, side: side || undefined });
         }}
         options={[{ value: '', label: 'All instruments' }, ...instruments.map((i) => ({ value: i, label: i }))]}
       />
@@ -87,8 +91,8 @@ export function TradeBlotter({ id, instruments }: { id: string; instruments: str
         aria-label="Side"
         value={side}
         onChange={(event) => {
-          setSide(event.target.value as '' | 'long' | 'short');
-          setOffset(0);
+          const value = event.target.value;
+          filter({ instrument, side: value === 'long' || value === 'short' ? value : undefined });
         }}
         options={[
           { value: '', label: 'Both sides' },

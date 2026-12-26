@@ -364,7 +364,7 @@ export interface Summary {
   data: Record<string, number>;
 }
 
-interface Overview {
+export interface Overview {
   summaries: Summary[];
   generatedAt?: string;
   source?: string;
