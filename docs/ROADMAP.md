@@ -248,3 +248,7 @@ Wspólna nawigacja QuantForge łączy Overview, diagnostykę, dziennik decyzji, 
 ### [q23-paper-trading](specs/q23-paper-trading/01-story.md) (#198)
 
 Gotowy prototyp offline. [Demo](CLI-REFERENCE.md#paper-demo) obserwuje syntetyczne momentum sesja po sesji, wznawia pracę z lokalnego dziennika i porównuje realizacje z q2. [ADR-0011](adr/0011-forward-testing.md) opisuje granice symulacji i [warunki dalszego wdrożenia](specs/q23-paper-trading/03-design.md).
+
+### [q24-research-review](specs/q24-research-review/01-story.md) (#199)
+
+Gotowy [prototyp lokalny](specs/q24-research-review/03-design.md) wiąże recenzję z hipotezą, wersją decyzji i commitem. [ADR-0012](adr/0012-research-review.md) rekomenduje PR bez osobnego serwisu zapisu.
